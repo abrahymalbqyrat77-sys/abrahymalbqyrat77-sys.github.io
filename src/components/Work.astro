@@ -1,0 +1,209 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getCopy, page, type Lang } from '../i18n';
+import { links } from '../config';
+import landing from '../assets/work/menuflow-landing.png';
+import restaurant from '../assets/work/menuflow-restaurant.png';
+import visit from '../assets/work/hospital-visit.png';
+import doctor from '../assets/work/hospital-doctor.png';
+import order from '../assets/work/hospital-order.png';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getCopy(lang);
+const w = t.work;
+
+const phone = (src: ImageMetadata, alt: string) => ({ src, alt });
+const hospitalPhones = [
+  phone(doctor, w.hospital.altDoctor),
+  phone(visit, w.hospital.altVisit),
+  phone(order, w.hospital.altOrder),
+];
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <div class="wrap head">
+    <h2 id="work-title">{w.title}</h2>
+  </div>
+
+  <article class="project menuflow">
+    <div class="copy">
+      <h3>{w.menuflow.name}</h3>
+      <p class="summary">{w.menuflow.summary}</p>
+      <dl>
+        <dt>{w.role}</dt>
+        <dd>{w.menuflow.role}</dd>
+        <dt>{w.status}</dt>
+        <dd>{w.menuflow.status}</dd>
+        <dt>{w.stack}</dt>
+        <dd>{w.menuflow.stack}</dd>
+      </dl>
+      <p class="links">
+        <a class="button" href={page(lang, 'work/menuflow/')}>{w.caseStudy}</a>
+        <a class="textlink" href={links.menuflow} rel="noopener">{w.live}</a>
+      </p>
+    </div>
+    <div class="stage">
+      <div class="browser">
+        <Picture src={landing} alt={w.menuflow.altLanding} formats={['avif', 'webp']} widths={[640, 960, 1440]} sizes="(max-width: 60rem) 92vw, 52vw" />
+        <div class="phone">
+          <Picture src={restaurant} alt={w.menuflow.altMenu} formats={['avif', 'webp']} widths={[260, 390, 560]} sizes="(max-width: 60rem) 30vw, 17vw" />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="project hospital">
+    <div class="copy">
+      <h3>{w.hospital.name}</h3>
+      <p class="summary">{w.hospital.summary}</p>
+      <dl>
+        <dt>{w.role}</dt>
+        <dd>{w.hospital.role}</dd>
+        <dt>{w.status}</dt>
+        <dd>{w.hospital.status}</dd>
+        <dt>{w.stack}</dt>
+        <dd>{w.hospital.stack}</dd>
+      </dl>
+      <p class="links">
+        <a class="button" href={page(lang, 'work/hospital/')}>{w.caseStudy}</a>
+      </p>
+    </div>
+    <div class="stage">
+      {
+        hospitalPhones.map(({ src, alt }) => (
+          <div class="phone">
+            <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[260, 390, 560]} sizes="(max-width: 60rem) 34vw, 15rem" />
+          </div>
+        ))
+      }
+    </div>
+  </article>
+</section>
+
+<style>
+  .head {
+    padding-block: var(--section) clamp(2rem, 1rem + 3vw, 4rem);
+  }
+  /* Text sits on the page margin; the coloured stage runs to the edge of the window. */
+  .project {
+    --edge: max(1.25rem, (100vw - 76rem) / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .copy {
+    align-self: center;
+    padding-block: 3rem;
+    padding-inline: var(--edge) clamp(1.5rem, 4vw, 4rem);
+  }
+  .hospital {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .hospital .copy {
+    order: 2;
+    padding-inline: clamp(1.5rem, 4vw, 4rem) var(--edge);
+  }
+  h3 {
+    font-size: var(--step-2);
+  }
+  .summary {
+    margin-block-start: 1rem;
+  }
+  dl {
+    margin: 1.5rem 0 0;
+    font-size: var(--step--1);
+  }
+  dt {
+    margin-block-start: 0.875rem;
+    font-weight: 600;
+  }
+  dd {
+    margin: 0.125rem 0 0;
+    color: var(--ink-2);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-block-start: 2rem;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    min-height: clamp(26rem, 46vw, 42rem);
+    overflow: hidden;
+  }
+  .menuflow .stage {
+    background: #e8501f;
+  }
+  .browser {
+    position: relative;
+    width: 90%;
+    max-width: 60rem;
+    place-self: center;
+  }
+  .browser > :global(picture > img) {
+    width: 100%;
+    border-radius: 0.625rem;
+  }
+  /* The real menu sits exactly over the phone drawn in the screenshot, so it steps out of the page.
+     The screenshot never mirrors, so its position is physical (left), not logical. */
+  .browser .phone {
+    position: absolute;
+    inset-block-start: 9%;
+    left: 18%;
+    width: 31%;
+  }
+  .hospital .stage {
+    grid-template-columns: repeat(3, minmax(0, 14rem));
+    justify-content: center;
+    align-items: start;
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    padding: clamp(1.75rem, 4vw, 4rem) clamp(1rem, 3vw, 3rem) 0;
+    background: #0f3b2e;
+  }
+  .hospital .phone {
+    position: static;
+    width: 100%;
+    border-color: #06201a;
+    background: #06201a;
+  }
+  .hospital .phone:nth-child(1) {
+    margin-block-start: 5.5rem;
+  }
+  .hospital .phone:nth-child(3) {
+    margin-block-start: 11rem;
+  }
+  @media (max-width: 60rem) {
+    .project,
+    .hospital {
+      grid-template-columns: 1fr;
+    }
+    .copy,
+    .hospital .copy {
+      order: 2;
+      padding-block: 2.25rem 4rem;
+      padding-inline: var(--edge);
+    }
+    .stage {
+      min-height: 0;
+    }
+    .menuflow .stage {
+      padding-block: clamp(2.25rem, 9vw, 5rem);
+    }
+    .phone {
+      border-width: 4px;
+      border-radius: 1.125rem;
+    }
+    .phone :global(img) {
+      border-radius: 0.875rem;
+    }
+    .hospital .phone:nth-child(1) {
+      margin-block-start: 2.5rem;
+    }
+    .hospital .phone:nth-child(3) {
+      margin-block-start: 5rem;
+    }
+  }
+</style>

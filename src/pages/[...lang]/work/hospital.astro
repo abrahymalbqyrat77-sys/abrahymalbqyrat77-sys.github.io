@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CaseStudy from '../../../components/CaseStudy.astro';
+import Access from '../../../components/Access.astro';
+import visit from '../../../assets/work/hospital-visit.png';
+import order from '../../../assets/work/hospital-order.png';
+import doctor from '../../../assets/work/hospital-doctor.png';
+import pharmacist from '../../../assets/work/hospital-pharmacist.png';
+import { getCopy, langPaths, type Lang } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { meta } = getCopy(lang);
+---
+
+<Base lang={lang} title={meta.hospitalTitle} description={meta.hospitalDescription} path="work/hospital/">
+  <CaseStudy lang={lang} project="hospital" shots={[visit, order, doctor, pharmacist]}>
+    <Access lang={lang} />
+  </CaseStudy>
+</Base>

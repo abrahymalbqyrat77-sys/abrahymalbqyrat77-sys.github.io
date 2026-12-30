@@ -1,0 +1,7 @@
+/* Loaded before theme.js on purpose. If a script runs first, the browser decides the page has
+   no transition, cancels it and logs an error. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

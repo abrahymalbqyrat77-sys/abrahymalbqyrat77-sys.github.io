@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+npm-debug.log*
+# The original photos in the project root stay on your computer only
+/*.png
+/*.jpg
+
+# Private notes for Ibrahim, not for the public repository
+/reports/
+
+# Original CV files, private
+/cv/
+
+# LinkedIn post drafts, private
+/LinkedIn/

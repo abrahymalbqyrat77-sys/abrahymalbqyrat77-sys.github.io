@@ -1,0 +1,66 @@
+---
+/* Drawn from the project's own configuration files, so it stays sharp and weighs almost nothing. */
+import { getCopy, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const n = getCopy(lang).university.items.network;
+const spots = [
+  { x: 10, y: 10, router: 'R1', range: '192.168.10.64/26' },
+  { x: 400, y: 10, router: 'R2', range: '192.168.10.128/27' },
+  { x: 10, y: 330, router: 'R3', range: '192.168.10.160/28' },
+  { x: 400, y: 330, router: 'R4', range: '192.168.10.0/26' },
+];
+---
+
+<svg viewBox="0 0 640 460" role="img" aria-label={n.alt}>
+  {spots.map(({ x, y }) => <line x1="320" y1="230" x2={x + 115} y2={y + 60} />)}
+  {
+    spots.map(({ x, y, router, range }, i) => (
+      <g transform={`translate(${x} ${y})`}>
+        <rect width="230" height="120" />
+        <text x="115" y="32" class="name">{n.branches[i]}</text>
+        <text x="115" y="60" direction="ltr">{router}, {range}</text>
+        <text x="115" y="92" class="extra">{n.extras[i]}</text>
+      </g>
+    ))
+  }
+  <g transform="translate(205 180)" class="core">
+    <rect width="230" height="100" />
+    <text x="115" y="32" class="name">{n.core}</text>
+    <text x="115" y="58" direction="ltr">R-Core, 192.168.10.176/28</text>
+    <text x="115" y="84">DHCP</text>
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-size: 16px;
+    text-anchor: middle;
+  }
+  line {
+    stroke: var(--link);
+    stroke-width: 3;
+  }
+  rect {
+    fill: var(--ground-2);
+  }
+  text {
+    fill: var(--ink);
+  }
+  .name {
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .extra {
+    fill: var(--link);
+    font-weight: 500;
+  }
+  .core rect {
+    fill: var(--navy);
+  }
+  .core text {
+    fill: #fff;
+  }
+</style>

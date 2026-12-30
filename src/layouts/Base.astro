@@ -1,0 +1,104 @@
+---
+import '../styles/fonts.css';
+import latinFont from '@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2?url';
+import arabicFont from '@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2?url';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { asset, getCopy, page, other, type Lang } from '../i18n';
+import { links, profile } from '../config';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path without the language part, for example "work/menuflow/" */
+  path?: string;
+  onHero?: boolean;
+  noindex?: boolean;
+}
+
+const { lang, title, description, path = '', onHero = false, noindex = false } = Astro.props;
+const t = getCopy(lang);
+// Large screens fetch the font early, so the text does not move. On phones it would delay the photo.
+const fonts = lang === 'ar' ? [arabicFont, latinFont] : [latinFont];
+const abs = (p: string) => new URL(p, Astro.site).href;
+const canonical = abs(page(lang, path));
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.nameEn,
+  alternateName: profile.nameAr,
+  url: abs(page('en')),
+  image: abs(asset('og.jpg')),
+  jobTitle: 'Full-stack developer',
+  knowsAbout: ['Laravel', 'Flutter', 'React', 'TypeScript', 'PostgreSQL', 'MySQL', 'Computer networking', 'Information security'],
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Al-Jazeera Private University' },
+  sameAs: [links.github, links.linkedin],
+};
+
+// style-src allows inline styles only in development, where Vite injects them.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self'${import.meta.env.DEV ? " 'unsafe-inline'" : ''}`,
+  `style-src 'self'${import.meta.env.DEV ? " 'unsafe-inline'" : ''}`,
+  "img-src 'self' data:",
+  "font-src 'self'",
+  `connect-src 'self'${import.meta.env.DEV ? ' ws:' : ''}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="stylesheet" href={asset('css/transition.css')} />
+    <script is:inline src={asset('js/theme.js')}></script>
+    {fonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} media="(min-width: 68.01rem)" crossorigin />)}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="en" href={abs(page('en', path))} />
+          <link rel="alternate" hreflang="ar" href={abs(page('ar', path))} />
+          <link rel="alternate" hreflang="x-default" href={abs(page('en', path))} />
+        </>
+      )
+    }
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={asset('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(asset('og.jpg'))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_SY' : 'en_US'} />
+    <meta property="og:locale:alternate" content={other(lang) === 'ar' ? 'ar_SY' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {path === '' && !noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.nav.skip}</a>
+    <Header lang={lang} path={path} onHero={onHero} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

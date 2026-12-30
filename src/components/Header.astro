@@ -1,0 +1,166 @@
+---
+import { getCopy, other, page, type Lang } from '../i18n';
+import { profile } from '../config';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  onHero: boolean;
+}
+const { lang, path, onHero } = Astro.props;
+const t = getCopy(lang);
+const home = page(lang);
+const items = [
+  ['work', t.nav.work],
+  ['university', t.nav.university],
+  ['skills', t.nav.skills],
+  ['about', t.nav.about],
+  ['contact', t.nav.contact],
+];
+---
+
+<header class:list={['header', { 'on-hero': onHero }]}>
+  <div class="wrap bar">
+    <a class="name" href={home} aria-label={`${lang === 'ar' ? profile.nameAr : profile.nameEn}, ${t.nav.home}`}>
+      {lang === 'ar' ? profile.nameAr : profile.nameEn}
+    </a>
+    <nav aria-label={t.nav.label}>
+      <ul>
+        {items.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="controls">
+      <a class="lang" href={page(other(lang), path)} lang={other(lang)} hreflang={other(lang)}>{t.nav.switchLang}</a>
+      <button
+        type="button"
+        class="theme"
+        data-theme-toggle
+        data-to-dark={t.nav.themeToDark}
+        data-to-light={t.nav.themeToLight}
+        aria-label={t.nav.themeToDark}
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: relative;
+    z-index: 2;
+    background: var(--ground);
+  }
+  .header.on-hero {
+    background: var(--hero);
+    color: var(--hero-ink);
+    --focus: var(--hero-focus);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.25rem 2rem;
+    padding-block: 1rem;
+  }
+  a {
+    text-decoration: none;
+  }
+  .name {
+    justify-self: start;
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a,
+  .lang,
+  .name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  nav a,
+  .lang {
+    padding-inline: 0.75rem;
+  }
+  nav a:hover,
+  .lang:hover,
+  .name:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .lang {
+    font-weight: 600;
+  }
+  /* One Arabic word on an English page is not worth a second font file. */
+  .lang:lang(ar) {
+    font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+  }
+  .theme {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .theme svg {
+    transition: rotate 0.35s ease;
+  }
+  :global(:root[data-theme='dark']) .theme svg {
+    rotate: 180deg;
+  }
+  @media (max-width: 46rem) {
+    .bar {
+      grid-template-columns: 1fr auto;
+      padding-block: 0.5rem;
+    }
+    nav {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-inline: -0.75rem;
+    }
+    ul {
+      justify-content: space-between;
+      gap: 0;
+    }
+  }
+  /* Five links share one row on phones, down to 320px. */
+  @media (max-width: 27rem) {
+    .bar {
+      column-gap: 0.5rem;
+    }
+    .name {
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+    .lang {
+      padding-inline: 0.5rem;
+    }
+    nav a {
+      padding-inline: 0.25rem;
+      font-size: 0.9375rem;
+    }
+    nav {
+      margin-inline: -0.25rem;
+    }
+  }
+</style>

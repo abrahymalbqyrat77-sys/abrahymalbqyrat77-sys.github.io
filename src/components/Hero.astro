@@ -1,0 +1,248 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait.png';
+import { getCopy, page, type Lang } from '../i18n';
+import { profile } from '../config';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getCopy(lang);
+---
+
+<section class="hero" data-hero>
+  <!-- One small 3D scene: his name stands behind him, and both turn together with the pointer. -->
+  <div class="stage">
+    <div class="scene" data-scene>
+      <p class="bigname" lang="en" dir="ltr" aria-hidden="true">{profile.firstEn}</p>
+      <div class="person">
+        <Picture
+          src={portrait}
+          alt={t.hero.portraitAlt}
+          formats={['avif', 'webp']}
+          widths={[360, 520, 720, 1000]}
+          sizes="(max-width: 68rem) clamp(14rem, 36vh, 25rem), clamp(23rem, 64vh, 40rem)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </div>
+  <div class="wrap grid">
+    <h1>{t.hero.title}</h1>
+    <div class="side">
+      <p class="lead">{t.hero.lead}</p>
+      <p class="actions">
+        <a class="button main" href="#work">{t.hero.work}</a>
+        <a class="button quiet" href={page(lang, 'resume/')}>{t.hero.resume}</a>
+      </p>
+      <p class="open">{t.hero.open}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/hero';
+</script>
+
+<style>
+  .hero {
+    --h: clamp(34rem, min(100svh - 5.5rem, 68vw), 56rem);
+    --photo: calc(var(--h) * 0.93);
+    /* Width of the jacket at its widest, so the text never touches the sleeves. */
+    --figure: calc(var(--photo) * 0.64);
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    /* Soft light behind him. It separates the dark suit from the dark blue. */
+    background: radial-gradient(ellipse min(46rem, 60vw) 32rem at 50% 46%, var(--hero-glow), transparent 72%) var(--hero);
+    color: var(--hero-ink);
+    --focus: var(--hero-focus);
+    --ink: var(--hero-ink);
+    --ground: var(--hero);
+  }
+  .stage,
+  .grid {
+    grid-area: 1 / 1;
+  }
+  .stage {
+    height: var(--h);
+    perspective: 75rem;
+    perspective-origin: 50% 45%;
+  }
+  .scene {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: arrive 1.3s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+  }
+  .bigname {
+    position: absolute;
+    inset-inline: -30vw;
+    top: 5%;
+    font-size: min(27vw, 31rem, var(--h) * 0.62);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    background: linear-gradient(180deg, var(--hero-name) 22%, var(--hero-name-low) 86%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    transform: translateZ(-9rem);
+    user-select: none;
+    pointer-events: none;
+    view-transition-name: bigname;
+  }
+  .person {
+    position: absolute;
+    inset-inline: 0;
+    /* A little below the edge, so tilting never shows where the photo ends. */
+    bottom: calc(var(--photo) * -0.03);
+    display: flex;
+    justify-content: center;
+    transform: translateZ(4.5rem) scale(0.94);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+  }
+  .person :global(img) {
+    width: auto;
+    max-width: none;
+    height: var(--photo);
+    aspect-ratio: 5 / 7;
+    view-transition-name: portrait;
+  }
+  .grid {
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--figure) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: end;
+    padding-block-end: clamp(2.5rem, 7vh, 5rem);
+    pointer-events: none;
+  }
+  .grid > * {
+    pointer-events: auto;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 0.9rem + 1.5vw, 2.5rem);
+    line-height: 1.2;
+    text-wrap: pretty;
+  }
+  h1:lang(ar) {
+    line-height: 1.55;
+  }
+  .side {
+    grid-column: 3;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+  }
+  .main {
+    border-color: var(--mint);
+    background: var(--mint);
+    color: var(--navy);
+  }
+  .open {
+    margin-block-start: 1.25rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  /* Scrolling pulls the name and the photo apart a little. Touch screens get this, a mouse gets the tilt.
+     It runs outside the main thread and needs no script. */
+  @supports (animation-timeline: scroll()) {
+    @media (hover: none) {
+      .bigname,
+      .person {
+        animation: drift linear both;
+      }
+      /* A separate selector on purpose: the CSS minifier would fold the timeline into the
+         shorthand above, which browsers reject. */
+      .scene > * {
+        animation-timeline: scroll(root) !important;
+        animation-range: 0 100vh !important;
+      }
+      .bigname {
+        --drift: 34%;
+      }
+      .person {
+        --drift: 5%;
+      }
+    }
+  }
+  @keyframes drift {
+    to {
+      translate: 0 var(--drift);
+    }
+  }
+  @keyframes arrive {
+    from {
+      rotate: y -22deg;
+      translate: 0 2.5%;
+    }
+  }
+  /* Changing language keeps the photo in place, so the scene must not arrive a second time. */
+  :global(:root[data-arrived]) .scene {
+    animation: none;
+  }
+
+  /* Phones and tablets: he stands on top, the words come right after. */
+  @media (max-width: 68rem) {
+    .hero {
+      --photo: clamp(19rem, 50svh, 35rem);
+      --h: calc(var(--photo) * 1.02);
+      background: radial-gradient(ellipse 75vw 13rem at 50% 13.5rem, var(--hero-glow), transparent 72%) var(--hero);
+    }
+    .stage,
+    .grid {
+      grid-area: auto;
+    }
+    .stage {
+      position: relative;
+      overflow: hidden;
+      perspective: 50rem;
+    }
+    .stage::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 32%;
+      background: linear-gradient(transparent, var(--hero) 88%);
+      pointer-events: none;
+    }
+    .bigname {
+      top: 7%;
+      font-size: min(26.5vw, var(--photo) * 0.62);
+      transform: translateZ(-6rem);
+    }
+    .person {
+      transform: translateZ(3rem) scale(0.94);
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-block-start: -2.75rem;
+      padding-block-end: 3.5rem;
+    }
+    .side {
+      grid-column: auto;
+    }
+    h1 {
+      max-width: 22ch;
+      font-size: clamp(1.875rem, 1.3rem + 2.6vw, 2.75rem);
+    }
+    .lead {
+      max-width: 56ch;
+    }
+  }
+  @media (min-width: 44rem) and (max-width: 68rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+</style>

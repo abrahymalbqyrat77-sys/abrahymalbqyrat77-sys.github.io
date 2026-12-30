@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محاكاة مستودع ذكي بنظم الزمن الحقيقي</title>
+<style>
+/* ===== الألوان والخطوط العامة (تدعم الوضع الفاتح والداكن) ===== */
+:root{--bg:#e7e4df;--panel:#ffffff;--soft:#f3f1ed;--ink:#171412;--muted:#5d574f;--line:#d3cec6;--accent:#c8371e;--accent-ink:#fff;--floor:#f7f5f1;--shelf:#cfc6b8;--ok:#1d9a52;--busy:#2f6fd6;--warn:#d9a200;--bad:#d33a2c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171513;--panel:#221f1c;--soft:#2a2622;--ink:#efe9e2;--muted:#aaa196;--line:#3b3631;--accent:#e2583c;--floor:#1d1b18;--shelf:#4a4239;--ok:#35c06e;--busy:#5b8ff0;--warn:#f0bf2a;--bad:#f0584a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#171513;--panel:#221f1c;--soft:#2a2622;--ink:#efe9e2;--muted:#aaa196;--line:#3b3631;--accent:#e2583c;--floor:#1d1b18;--shelf:#4a4239;--ok:#35c06e;--busy:#5b8ff0;--warn:#f0bf2a;--bad:#f0584a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--busy);outline-offset:2px}
+select,input[type=number],input[type=text]{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== رأس الصفحة: اسم المشروع وبيانات الطلاب ===== -->
+<style>
+header{background:var(--ink);color:var(--bg);padding:24px 0 20px}
+header h1{font-size:clamp(26px,4vw,42px)}
+header .en{font-size:17px;opacity:.8;margin:6px 0 14px;direction:ltr;text-align:right}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.people label{display:grid;gap:4px;font-size:14px;opacity:.9}
+.people input{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg)}
+.badge-virtual{display:inline-block;margin-top:12px;font-size:14px;padding:4px 10px;border-radius:20px;background:var(--accent);color:#fff}
+</style>
+<header>
+  <div class="wrap">
+    <h1>محاكاة نظام إدارة مستودع ذكي يعمل بنظم الزمن الحقيقي</h1>
+    <p class="en">Real-Time Smart Warehouse Management Simulation</p>
+    <div class="people">
+      <label>اسم الطالب<input type="text" id="studentName" placeholder="اكتب اسمك هنا" maxlength="80"></label>
+      <label>أعضاء المجموعة<input type="text" id="groupMembers" placeholder="أسماء الأعضاء مفصولة بفواصل" maxlength="200"></label>
+      <label>المادة / الدكتورة<input type="text" id="courseInfo" value="نظم الزمن الحقيقي" maxlength="100"></label>
+    </div>
+    <span class="badge-virtual">بيئة افتراضية بالكامل: HTML + CSS + JavaScript — بلا دارات أو مكتبات أو إنترنت</span>
+  </div>
+</header>
+
+<!-- ===== التبويبات ===== -->
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.tabs button{flex:none;border-radius:20px}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.tab{display:none;padding:18px 0 40px}
+section.tab.active{display:block}
+.sec-title{font-size:22px;margin:22px 0 10px}
+</style>
+<nav class="tabs" aria-label="أقسام التطبيق">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="sim" aria-selected="true">المحاكاة</button>
+    <button role="tab" data-tab="compare" aria-selected="false">مقارنة الخوارزميات</button>
+    <button role="tab" data-tab="concepts" aria-selected="false">مفاهيم الزمن الحقيقي</button>
+    <button role="tab" data-tab="tests" aria-selected="false">الاختبارات</button>
+    <button role="tab" data-tab="howto" aria-selected="false">طريقة التشغيل</button>
+  </div>
+</nav>
+
+<!-- ================= تبويب المحاكاة ================= -->
+<style>
+.controls{display:grid;gap:12px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+.set-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.set-row label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.check{display:flex!important;align-items:center;gap:8px;min-height:44px;color:var(--ink)!important;font-size:15px!important}
+.check input{width:22px;height:22px}
+.custom{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;border-top:1px dashed var(--line);padding-top:12px}
+.custom label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.msg{font-size:14px;min-height:20px}
+.msg.err{color:var(--bad)}.msg.okm{color:var(--ok)}
+.run-state{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)}.dot.paused{background:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--muted)}
+.stat.hot .v{color:var(--bad)}
+.stat.good .v{color:var(--ok)}
+.stats.small .v{font-size:20px}
+</style>
+<section class="tab active" id="tab-sim">
+  <div class="wrap">
+    <div class="card controls">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+        <h2 style="font-size:20px">لوحة التحكم بالمحاكاة</h2>
+        <span class="run-state"><span class="dot" id="runDot"></span><span id="runText">جاهزة للبدء</span></span>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="btnStart">بدء المحاكاة</button>
+        <button id="btnPause">إيقاف مؤقت</button>
+        <button id="btnResume">استئناف</button>
+        <button id="btnRestart">إعادة تشغيل</button>
+        <button id="btnStep">تنفيذ خطوة زمنية واحدة</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnAddNormal">+ مهمة عادية</button>
+        <button id="btnAddUrgent">+ مهمة عاجلة</button>
+        <button id="btnAddEmergency">+ حالة طارئة (إيقاف طارئ)</button>
+        <button id="btnFail">تعطيل روبوت</button>
+      </div>
+      <div class="set-row">
+        <label>خوارزمية الجدولة
+          <select id="algSelect">
+            <option value="FCFS">FCFS — من يصل أولاً</option>
+            <option value="EDF" selected>EDF — أقرب موعد نهائي</option>
+            <option value="PRIO">Priority — أولوية ثابتة</option>
+          </select>
+        </label>
+        <label>السيناريو الجاهز
+          <select id="scenarioSelect">
+            <option value="normal">1 — حمل طبيعي</option>
+            <option value="high">2 — حمل مرتفع</option>
+            <option value="emergency">3 — حالة طوارئ وعطل روبوت</option>
+          </select>
+        </label>
+        <label>&nbsp;<button id="btnScenario">توليد السيناريو المختار</button></label>
+        <label>عدد الروبوتات
+          <select id="robotsSelect"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+        </label>
+        <label>سرعة المحاكاة: <output id="speedOut">4</output> خطوة/ثانية
+          <input type="range" id="speedRange" min="0" max="7" step="1" value="3" aria-label="سرعة المحاكاة">
+        </label>
+        <label>بذرة التوليد العشوائي (Seed)
+          <input type="number" id="seedInput" value="2026" min="1" max="999999" step="1">
+        </label>
+        <label class="check"><input type="checkbox" id="preemptToggle" checked> السماح بالإيقاف المؤقت (Preemption)</label>
+      </div>
+      <form class="custom" id="customForm" novalidate>
+        <label>نوع المهمة المخصصة
+          <select id="cType">
+            <option value="normal">نقل منتج عادي</option>
+            <option value="urgent">طلب عاجل</option>
+            <option value="restock">إعادة تخزين</option>
+            <option value="inspect">فحص مخزون</option>
+            <option value="emergency">إيقاف طارئ</option>
+          </select>
+        </label>
+        <label>زمن التنفيذ C (1–30 ث)<input type="number" id="cExec" min="1" max="30" step="1" value="5"></label>
+        <label>الموعد النسبي D (اختياري، 1–300)<input type="number" id="cDeadline" min="1" max="300" step="1" placeholder="تلقائي"></label>
+        <label>نوع الموعد
+          <select id="cHard"><option value="auto">حسب نوع المهمة</option><option value="hard">صارم Hard</option><option value="soft">مرن Soft</option></select>
+        </label>
+        <button type="submit">إضافة المهمة المخصصة</button>
+      </form>
+      <div class="msg" id="formMsg" role="status"></div>
+    </div>
+
+    <div class="stats" id="mainStats"></div>
+    <div class="stats small" id="subStats"></div>
+
+    <!-- منطقة المستودع المرئية -->
+    <style>
+    .sim-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr);gap:14px;margin-top:14px}
+    @media(max-width:900px){.sim-grid{grid-template-columns:minmax(0,1fr)}}
+    canvas{display:block;width:100%;border-radius:10px}
+    .legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px;margin-top:10px}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .sw{width:14px;height:14px;border-radius:50%;display:inline-block}
+    .robot-list{display:grid;gap:8px;margin-top:8px}
+    .rb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px}
+    .rb b{font-size:15px}
+    .rb .chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;grid-row:span 2;font-size:13px}
+    .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;grid-column:2}
+    .bar i{display:block;height:100%;background:var(--busy)}
+    </style>
+    <div class="sim-grid">
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:8px">خريطة المستودع الافتراضي</h3>
+        <canvas id="warehouse" aria-label="رسم المستودع والروبوتات"></canvas>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--ok)"></i>متاح</span>
+          <span><i class="sw" style="background:var(--busy)"></i>ينفذ مهمة</span>
+          <span><i class="sw" style="background:var(--warn)"></i>قريب من الموعد النهائي</span>
+          <span><i class="sw" style="background:var(--bad)"></i>تأخير / فقدان Deadline / عطل</span>
+          <span class="muted">الخط المتقطع = مسار الروبوت المتبقي</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">حالة الروبوتات</h3>
+        <div class="robot-list" id="robotList"></div>
+      </div>
+    </div>
+
+    <!-- الرسوم البيانية الحية -->
+    <style>
+    .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
+    .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+    .key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:4px}
+    </style>
+    <div class="charts">
+      <div class="card">
+        <h3 style="font-size:17px">تقدم التنفيذ عبر الزمن</h3>
+        <canvas id="progressChart" aria-label="مخطط المهام المنجزة والفاشلة والاستخدام"></canvas>
+        <div class="key"><span><i style="background:var(--ok)"></i>المنجزة (تراكمي)</span><span><i style="background:var(--bad)"></i>فقدت الموعد (تراكمي)</span><span><i style="background:var(--busy)"></i>استخدام الروبوتات %</span></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px">مخطط جانت للروبوتات (آخر 60 ثانية)</h3>
+        <canvas id="ganttChart" aria-label="مخطط جانت لتوزيع المهام على الروبوتات"></canvas>
+        <div class="key" id="ganttKey"></div>
+      </div>
+    </div>
+
+    <!-- جدول المهام -->
+    <style>
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th{background:var(--soft);font-weight:600;position:sticky;top:0}
+    .tbl-box{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+    .st{display:inline-block;padding:2px 8px;border-radius:12px;font-size:13px;color:#fff}
+    .st.waiting{background:var(--muted)}.st.running{background:var(--busy)}.st.done{background:var(--ok)}.st.aborted{background:var(--bad)}
+    .yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+    .head-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    </style>
+    <div class="card" style="margin-top:14px">
+      <div class="head-row">
+        <h3 style="font-size:18px">جدول المهام</h3>
+        <select id="taskFilter" aria-label="تصفية المهام">
+          <option value="all">كل المهام</option>
+          <option value="active">النشطة (انتظار/تنفيذ)</option>
+          <option value="done">المنجزة</option>
+          <option value="missed">التي فقدت الموعد</option>
+        </select>
+      </div>
+      <div class="tbl-box scroll">
+        <table>
+          <thead><tr><th>رقم</th><th>النوع</th><th>التصنيف</th><th>الوصول</th><th>التنفيذ C</th><th>الفترة T</th><th>الأولوية</th><th>الموعد النهائي</th><th>الروبوت</th><th>الحالة</th><th>بدء التنفيذ</th><th>الانتهاء</th><th>الانتظار</th><th>الاستجابة</th><th>ضمن الموعد؟</th></tr></thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">الأزمنة بالثواني الافتراضية (1 خطوة = 1 ثانية). الأولوية: 0 الأعلى و5 الأدنى. يُعرض أحدث 200 مهمة.</p>
+    </div>
+
+    <!-- سجل الأحداث -->
+    <style>
+    .log{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:10px;font-size:14px}
+    .log div{display:grid;grid-template-columns:62px 92px minmax(0,1fr);gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+    .log .tm{font-variant-numeric:tabular-nums;color:var(--muted)}
+    .log .tg{font-size:12px;font-weight:700;border-radius:10px;padding:1px 6px;text-align:center;align-self:start;background:var(--soft)}
+    .tg.miss,.tg.fail,.tg.late{background:var(--bad);color:#fff}
+    .tg.emerg,.tg.preempt{background:var(--warn);color:#111}
+    .tg.done{background:var(--ok);color:#fff}
+    .tg.select,.tg.start{background:var(--busy);color:#fff}
+    .tg.resched,.tg.prio,.tg.algo{background:var(--accent);color:#fff}
+    @media(max-width:600px){.log div{grid-template-columns:52px minmax(0,1fr)}.log .tg{grid-column:2;justify-self:start}.log .tx{grid-column:1/-1}}
+    </style>
+    <div class="card" style="margin-top:14px">
+      <div class="head-row">
+        <h3 style="font-size:18px">سجل الأحداث (Event Log)</h3>
+        <select id="logFilter" aria-label="تصفية السجل">
+          <option value="all">كل الأحداث</option>
+          <option value="important">المهمة فقط (طوارئ، تجاوز، إيقاف، أعطال)</option>
+          <option value="flow">الوصول والاختيار والإنجاز</option>
+        </select>
+      </div>
+      <div class="log" id="logBox" aria-live="off"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= تبويب المقارنة ================= -->
+<style>
+.cmp-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.metric h4{margin:0 0 8px;font-size:15px}
+.brow{display:grid;grid-template-columns:72px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.btrack{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.btrack i{display:block;height:100%;border-radius:4px}
+.best{font-weight:700;color:var(--ok)}
+.summary{font-size:17px;margin:12px 0 0;padding:12px 14px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:6px}
+</style>
+<section class="tab" id="tab-compare">
+  <div class="wrap">
+    <div class="card controls">
+      <h2 style="font-size:20px">مقارنة FCFS و EDF و Priority على نفس المدخلات</h2>
+      <p class="muted" style="margin:0">تُشغَّل الخوارزميات الثلاث على السيناريو نفسه (نفس البذرة ونفس المهام ونفس الأعطال) حتى نهاية آخر مهمة، ثم تُقارن النتائج.</p>
+      <div class="set-row">
+        <label>السيناريو
+          <select id="cmpScenario"><option value="normal">1 — حمل طبيعي</option><option value="high" selected>2 — حمل مرتفع</option><option value="emergency">3 — حالة طوارئ</option></select>
+        </label>
+        <label>عدد الروبوتات
+          <select id="cmpRobots"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="cmpPreempt" checked> Preemption لـ EDF و Priority</label>
+        <label class="check"><input type="checkbox" id="cmpManual"> تضمين المهام التي أضفتها يدوياً</label>
+        <label>&nbsp;<button class="primary" id="btnCompare">تشغيل المقارنة</button></label>
+      </div>
+    </div>
+    <div id="cmpOut"></div>
+  </div>
+</section>
+
+<!-- ================= تبويب المفاهيم ================= -->
+<style>
+.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.concepts .card h3{font-size:17px;margin-bottom:6px}
+.concepts .card p{margin:0 0 6px}
+.concepts .in-sim{font-size:14px;color:var(--muted)}
+.note{border-inline-start:4px solid var(--accent);background:var(--panel);padding:14px 16px;border-radius:8px;margin-bottom:14px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere}
+</style>
+<section class="tab" id="tab-concepts">
+  <div class="wrap">
+    <div class="note">
+      <b>ملاحظة مهمة حول FreeRTOS:</b> يعتمد هذا المشروع على محاكاة برمجية لمفاهيم نظم الزمن الحقيقي من خلال JavaScript، مثل المهام والأولويات والمواعيد النهائية وخوارزميات الجدولة. لا يستخدم المشروع نظام FreeRTOS الحقيقي ولا Arduino، لأن المطلوب بيئة افتراضية تعمل مباشرة من المتصفح دون الحاجة إلى أجهزة أو مكتبات خارجية. الزمن في المحاكاة افتراضي: كل خطوة (Tick) تمثل ثانية واحدة.
+    </div>
+    <div class="concepts" id="conceptsBox"></div>
+  </div>
+</section>
+
+<!-- ================= تبويب الاختبارات ================= -->
+<style>
+.test-sum{font-size:18px;font-weight:700;margin:12px 0}
+.tests td{white-space:normal;vertical-align:top;min-width:140px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+</style>
+<section class="tab" id="tab-tests">
+  <div class="wrap">
+    <div class="card">
+      <h2 style="font-size:20px">اختبارات آلية تعمل داخل المتصفح</h2>
+      <p class="muted">كل اختبار ينشئ محاكاة مستقلة بمدخلات محددة، يشغّلها، ثم يقارن النتيجة الفعلية بالنتيجة المتوقعة. النتائج المعروضة تُحسب الآن من الكود نفسه وليست مكتوبة مسبقاً.</p>
+      <button class="primary" id="btnTests">تشغيل جميع الاختبارات</button>
+      <div class="test-sum" id="testSum"></div>
+      <div class="scroll"><table class="tests"><thead><tr><th>#</th><th>الاختبار</th><th>المدخلات</th><th>النتيجة المتوقعة</th><th>النتيجة التي ظهرت</th><th>الحكم</th></tr></thead><tbody id="testBody"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= تبويب طريقة التشغيل ================= -->
+<style>
+.howto ol{padding-inline-start:22px;margin:0}
+.howto li{margin-bottom:10px;max-width:75ch}
+</style>
+<section class="tab howto" id="tab-howto">
+  <div class="wrap">
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:12px">تشغيل المشروع دون تثبيت أي شيء</h2>
+      <ol>
+        <li>أنشئ ملفاً نصياً جديداً باسم <code>index.html</code> (مثلاً بالمفكرة Notepad أو VS Code).</li>
+        <li>انسخ الكود الكامل للمشروع والصقه داخل الملف، ثم احفظه بترميز UTF-8.</li>
+        <li>افتح الملف بالنقر المزدوج عليه، فيفتح في المتصفح (Chrome أو Edge أو Firefox) ويعمل مباشرة بلا إنترنت.</li>
+        <li>بديل أونلاين: افتح CodePen أو JSFiddle، والصق الكود كاملاً في خانة HTML (أو وزّع ما بين وسمي style وscript على خانتي CSS وJS).</li>
+        <li>اختر الخوارزمية والسيناريو وعدد الروبوتات، ثم اضغط «بدء المحاكاة».</li>
+        <li>جرّب السيناريوهات الثلاثة من قائمة «السيناريو الجاهز» ثم «توليد السيناريو المختار».</li>
+        <li>أضف أثناء التشغيل مهمة عاجلة أو حالة طارئة أو عطّل روبوتاً، وراقب كيف تُعاد الجدولة.</li>
+        <li>اقرأ «سجل الأحداث» لتتبع وصول المهام واختيارها والإيقاف المؤقت وتجاوز المواعيد.</li>
+        <li>افتح تبويب «مقارنة الخوارزميات» وشغّل المقارنة لترى الفرق بين FCFS وEDF وPriority بالأرقام.</li>
+        <li>افتح تبويب «الاختبارات» واضغط «تشغيل جميع الاختبارات» للتحقق من صحة المنطق.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:18px 0;font-size:14px;color:var(--muted)}
+</style>
+<footer><div class="wrap">مشروع جامعي — مادة نظم الزمن الحقيقي — محاكاة برمجية بالكامل تعمل من ملف HTML واحد.</div></footer>
+
+<script>
+{
+/* =====================================================================
+   1) تعريف البيانات: الثوابت، أنواع المهام، الخوارزميات، مخطط المستودع
+   ===================================================================== */
+
+// كلفة تبديل المهمة عند الإيقاف المؤقت (بالثواني الافتراضية)
+const PREEMPT_COST = 1;
+
+// أنواع المهام: الأولوية (0 = الأعلى)، مدى زمن التنفيذ، طريقة حساب الموعد النهائي، صارم أم مرن
+const TASK_TYPES = {
+  normal:    { label: 'نقل منتج عادي', prio: 3, cMin: 4, cMax: 7, dlFactor: 3,   hard: false, kind: 'aperiodic', color: '#4f7fd9' },
+  urgent:    { label: 'طلب عاجل',      prio: 1, cMin: 3, cMax: 5, dlFactor: 1.8, hard: true,  kind: 'sporadic',  color: '#e2832a' },
+  restock:   { label: 'إعادة تخزين',   prio: 3, cMin: 5, cMax: 8, dlFactor: 4,   hard: false, kind: 'aperiodic', color: '#1c9a8f' },
+  inspect:   { label: 'فحص مخزون',     prio: 4, cMin: 3, cMax: 3, dlFactor: 6,   hard: false, kind: 'periodic',  color: '#8a6fc9' },
+  emergency: { label: 'إيقاف طارئ',    prio: 0, cMin: 2, cMax: 2, dlFixed: 5,    hard: true,  kind: 'sporadic',  color: '#d33a2c' },
+  maint:     { label: 'صيانة روبوت',   prio: 5, cMin: 6, cMax: 6, dlFactor: 6,   hard: false, kind: 'aperiodic', color: '#8c7558' }
+};
+const KIND_LABEL  = { periodic: 'دورية', aperiodic: 'غير دورية', sporadic: 'طارئة (Sporadic)' };
+const STATE_LABEL = { waiting: 'بالانتظار', running: 'قيد التنفيذ', done: 'منجزة', aborted: 'فاشلة (أُلغيت)' };
+const ALGORITHMS = {
+  FCFS: { short: 'FCFS',     name: 'FCFS — من يصل أولاً يُخدم أولاً', preemptive: false },
+  EDF:  { short: 'EDF',      name: 'EDF — أقرب موعد نهائي أولاً',    preemptive: true },
+  PRIO: { short: 'Priority', name: 'Priority — الأولوية الثابتة',     preemptive: true }
+};
+const LOG_LABEL = { arrive:'وصول', select:'اختيار', start:'تنفيذ', done:'إنجاز', late:'إنجاز متأخر', miss:'تجاوز موعد', emerg:'طوارئ', preempt:'إيقاف مؤقت', fail:'عطل', repair:'إصلاح', resched:'إعادة جدولة', prio:'تغيير أولوية', info:'معلومة', algo:'خوارزمية' };
+
+// مخطط المستودع بإحداثيات نسبية (0..1) حتى يتناسب الرسم مع أي حجم شاشة
+const SHELVES = [];
+['A', 'B', 'C'].forEach((row, ri) => {
+  for (let c = 0; c < 4; c++) SHELVES.push({ name: row + (c + 1), x: 0.47 + c * 0.13, y: 0.1 + ri * 0.22, w: 0.1, h: 0.1 });
+});
+const shelfPoint = i => { const s = SHELVES[((i % 12) + 12) % 12]; return { x: s.x + s.w / 2, y: s.y + s.h + 0.05 }; };
+const DOCKS = [{ x: 0.175, y: 0.2 }, { x: 0.175, y: 0.38 }, { x: 0.175, y: 0.56 }];
+const DOCK_AREA = { x: 0.03, y: 0.08, w: 0.13, h: 0.56 };
+const MAINT_AREA = { x: 0.03, y: 0.76, w: 0.19, h: 0.2 };
+const MAINT_POINT = { x: 0.125, y: 0.87 };
+const HOME_AREA = { x: 0.3, y: 0.78, w: 0.67, h: 0.18 };
+const homePoint = i => ({ x: 0.36 + i * 0.11, y: 0.88 });
+
+// مولّد أرقام عشوائية بذري (Seeded) حتى تتكرر نفس المدخلات عند المقارنة وإعادة التشغيل
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const randInt = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// مواصفة مهمة واحدة ضمن خطة السيناريو
+function makeSpec(rng, type, t) {
+  const T = TASK_TYPES[type];
+  return { t, type, c: randInt(rng, T.cMin, T.cMax), shelf: randInt(rng, 0, 11), shelf2: randInt(rng, 0, 11), dock: randInt(rng, 0, 2) };
+}
+
+// السيناريوهات الجاهزة: كل سيناريو يولّد خطة (وصول مهام + مهام دورية + أعطال)
+const SCENARIOS = {
+  normal: {
+    label: 'السيناريو 1: حمل طبيعي', horizon: 150,
+    build(rng) {
+      const arrivals = [];
+      for (let t = 1; t < 150; t += randInt(rng, 4, 7)) {
+        arrivals.push(makeSpec(rng, rng() < 0.65 ? 'normal' : 'restock', t));
+        if (rng() < 0.12) arrivals.push(makeSpec(rng, 'urgent', t + 1));
+      }
+      return { arrivals, periodic: [{ type: 'inspect', period: 30, offset: 5, c: 3 }], failures: [] };
+    }
+  },
+  high: {
+    label: 'السيناريو 2: حمل مرتفع', horizon: 150,
+    build(rng) {
+      const arrivals = [];
+      for (let t = 1; t < 150; t += randInt(rng, 3, 5)) arrivals.push(makeSpec(rng, rng() < 0.6 ? 'normal' : 'restock', t));
+      for (let t = 30; t < 60; t++) { // دفعة كبيرة من الطلبات خلال فترة قصيرة
+        if (rng() < 0.7) { const x = rng(); arrivals.push(makeSpec(rng, x < 0.3 ? 'urgent' : x < 0.8 ? 'normal' : 'restock', t)); }
+      }
+      return { arrivals, periodic: [{ type: 'inspect', period: 20, offset: 3, c: 3 }], failures: [] };
+    }
+  },
+  emergency: {
+    label: 'السيناريو 3: حالة طوارئ', horizon: 150,
+    build(rng, n) {
+      const arrivals = [];
+      for (let t = 1; t < 150; t += randInt(rng, 2, 4)) arrivals.push(makeSpec(rng, rng() < 0.6 ? 'normal' : 'restock', t));
+      arrivals.push(makeSpec(rng, 'emergency', 40));
+      [56, 57, 59, 61].forEach(t => arrivals.push(makeSpec(rng, 'urgent', t)));
+      arrivals.push(makeSpec(rng, 'emergency', 95));
+      const failures = [{ t: 50, robot: Math.min(1, n - 1), duration: 30 }];
+      if (n > 2) failures.push({ t: 100, robot: 2, duration: 15 });
+      return { arrivals, periodic: [{ type: 'inspect', period: 25, offset: 4, c: 3 }], failures };
+    }
+  }
+};
+
+/* =====================================================================
+   2) تعريف المهام: إنشاء المهمة ومسارها داخل المستودع
+   ===================================================================== */
+function createTask(id, spec, t) {
+  const type = TASK_TYPES[spec.type] ? spec.type : 'normal';
+  const T = TASK_TYPES[type];
+  const c = Math.max(1, Math.round(spec.c ?? T.cMin));
+  // الموعد النسبي: مخصص، أو ثابت (للطارئ)، أو يساوي الفترة (للدورية)، أو مضاعف لزمن التنفيذ
+  const rel = Math.max(1, Math.round(spec.dl ?? T.dlFixed ?? spec.period ?? Math.ceil(c * T.dlFactor)));
+  return {
+    id, type, label: T.label, kind: spec.period ? 'periodic' : T.kind,
+    prio: T.prio, basePrio: T.prio, boosted: false,
+    c, remaining: c, work: c,                 // C الأصلي، المتبقي، العمل الكلي (مع كلفة التبديل)
+    arrival: t, relDeadline: rel, deadline: t + rel, period: spec.period || null,
+    hard: spec.hard ?? T.hard,
+    state: 'waiting', robot: null, start: null, finish: null,
+    response: null, waiting: null, missed: false, late: false, onTime: null,
+    preemptions: 0, target: spec.target ?? null,  // target: الروبوت الوحيد المسموح له (للصيانة)
+    shelf: spec.shelf ?? 0, shelf2: spec.shelf2 ?? 1, dock: spec.dock ?? 0,
+    manual: !!spec.manual, waitLogged: false
+  };
+}
+// نقاط المرور لكل نوع مهمة (من أين يأخذ الروبوت وإلى أين يوصل)
+function taskWaypoints(k) {
+  switch (k.type) {
+    case 'normal': case 'urgent': return [shelfPoint(k.shelf), DOCKS[k.dock % 3]];
+    case 'restock':   return [DOCKS[k.dock % 3], shelfPoint(k.shelf)];
+    case 'inspect':   return [shelfPoint(k.shelf), shelfPoint(k.shelf2)];
+    case 'emergency': return [shelfPoint(k.shelf)];
+    case 'maint':     return [MAINT_POINT];
+    default:          return [DOCKS[0]];
+  }
+}
+// موقع نقطة على مسار مكسور حسب نسبة التقدم f (0..1)
+function pointAlong(path, f) {
+  if (!path || !path.length) return null;
+  if (path.length < 2) return { x: path[0].x, y: path[0].y, seg: 0 };
+  f = Math.max(0, Math.min(1, f));
+  const segs = []; let total = 0;
+  for (let i = 0; i < path.length - 1; i++) { const d = dist(path[i], path[i + 1]); segs.push(d); total += d; }
+  const last = path[path.length - 1];
+  if (total === 0) return { x: last.x, y: last.y, seg: segs.length - 1 };
+  let target = f * total;
+  for (let i = 0; i < segs.length; i++) {
+    if (target <= segs[i]) { const u = segs[i] ? target / segs[i] : 1; return { x: path[i].x + (path[i + 1].x - path[i].x) * u, y: path[i].y + (path[i + 1].y - path[i].y) * u, seg: i }; }
+    target -= segs[i];
+  }
+  return { x: last.x, y: last.y, seg: segs.length - 1 };
+}
+
+/* =====================================================================
+   3) تعريف الروبوتات
+   ===================================================================== */
+function createRobot(i) {
+  const h = homePoint(i);
+  return { id: i + 1, index: i, name: 'R' + (i + 1), state: 'idle', task: null,
+           x: h.x, y: h.y, busy: 0, avail: 0, brokenUntil: -1, path: null, segWork: 1, segDone: 0, timeline: [], completed: 0 };
+}
+// لون الروبوت حسب حالته: أخضر متاح، أزرق ينفذ، أصفر قريب من الموعد، أحمر تأخير/عطل
+function robotColorKey(r, t) {
+  if (r.state === 'broken') return 'bad';
+  if (!r.task) return 'ok';
+  const k = r.task;
+  if (k.late || k.missed) return 'bad';
+  const slack = k.deadline - t - k.remaining; // الفائض الزمني قبل الموعد
+  return slack <= 2 ? 'warn' : 'busy';
+}
+
+/* =====================================================================
+   4) محرك الوقت: كل استدعاء step() = ثانية افتراضية واحدة (Tick)
+      الترتيب داخل الخطوة: أحداث ← فحص المواعيد ← الجدولة ← التنفيذ
+   ===================================================================== */
+class Simulation {
+  constructor(o = {}) {
+    this.algorithm = ALGORITHMS[o.algorithm] ? o.algorithm : 'EDF';
+    this.preemption = o.preemption !== false;
+    this.scenarioKey = SCENARIOS[o.scenario] ? o.scenario : 'normal';
+    this.seed = Number.isFinite(o.seed) ? o.seed : 2026;
+    this.robotCount = Math.max(1, Math.min(6, (o.robots | 0) || 4));
+    const sc = SCENARIOS[this.scenarioKey];
+    this.horizon = o.horizon ?? sc.horizon; // بعد هذا الوقت لا تصل مهام سيناريو جديدة
+    const plan = o.plan || sc.build(mulberry32(this.seed), this.robotCount);
+    this.arrivals = (plan.arrivals || []).slice().sort((a, b) => a.t - b.t);
+    this.periodic = plan.periodic || [];
+    this.failures = (plan.failures || []).slice().sort((a, b) => a.t - b.t);
+    this.injections = (o.injections || []).map(x => ({ ...x })).sort((a, b) => a.t - b.t);
+    this.time = 0; this.tasks = []; this.log = []; this.logSeq = 0; this.nextId = 1;
+    this.arrIdx = 0; this.failIdx = 0; this.injIdx = 0; this.instanceCount = {};
+    this.preemptCount = 0; this.rescheduleCount = 0; this.history = []; this.complete = false;
+    this.robots = Array.from({ length: this.robotCount }, (_, i) => createRobot(i));
+    this._log('info', `بدء محاكاة جديدة — ${o.plan ? 'خطة مخصصة' : sc.label} — الخوارزمية ${ALGORITHMS[this.algorithm].short} — ${this.robotCount} روبوتات — Preemption ${this.preemption ? 'مفعّل' : 'معطّل'}`);
+  }
+  // خطوة زمنية واحدة
+  step() {
+    const t = this.time;
+    this._handleEvents(t);     // وصول مهام، مهام دورية، أعطال وإصلاحات
+    this._checkDeadlines(t);   // اكتشاف تجاوز المواعيد النهائية
+    this._schedule(t);         // اختيار المهام للروبوتات حسب الخوارزمية
+    this._execute(t);          // تنفيذ ثانية واحدة من كل مهمة جارية
+    this.time = t + 1;
+    this._record();
+    this.complete = this._isComplete();
+  }
+  // إضافة مهمة أو عطل يدوياً: تُسجَّل مع وقتها حتى يمكن إعادة تشغيلها في المقارنة
+  inject(spec) { const x = { ...spec, t: this.time }; this.injections.push(x); this.complete = false; return x; }
+  setAlgorithm(a) {
+    if (!ALGORITHMS[a] || a === this.algorithm) return;
+    this.algorithm = a;
+    this._log('algo', `تم تغيير خوارزمية الجدولة إلى ${ALGORITHMS[a].name} — ستُطبّق من الخطوة التالية`);
+  }
+  _isComplete() {
+    return this.time >= this.horizon && this.arrIdx >= this.arrivals.length && this.injIdx >= this.injections.length &&
+      this.failIdx >= this.failures.length && !this.robots.some(r => r.state === 'broken') &&
+      !this.tasks.some(k => k.state === 'waiting' || k.state === 'running');
+  }
+  // فحص المواعيد: المهمة الصارمة تُلغى عند تجاوزها، والمرنة تستمر وتُحسب متأخرة
+  _checkDeadlines(t) {
+    for (const k of this.tasks) {
+      if ((k.state === 'waiting' || k.state === 'running') && !k.missed && t >= k.deadline) {
+        k.missed = true; k.onTime = false;
+        if (k.hard) {
+          const r = this.robots.find(x => x.task === k);
+          if (r) { r.task = null; r.state = 'idle'; r.path = null; }
+          k.state = 'aborted';
+          this._log('miss', `تم تجاوز الموعد النهائي الصارم للمهمة T${k.id} (${k.label}) عند ${t} — أُلغيت المهمة (Deadline Miss)`);
+        } else {
+          k.late = true;
+          this._log('miss', `تم تجاوز الموعد النهائي المرن للمهمة T${k.id} (${k.label}) عند ${t} — يستمر تنفيذها لكنها تُحسب متأخرة`);
+        }
+      }
+    }
+  }
+  // تنفيذ ثانية واحدة على كل روبوت وتحريكه على مساره
+  _execute(t) {
+    for (const r of this.robots) {
+      if (r.state === 'broken') { r.timeline.push(-2); continue; }
+      r.avail++;
+      if (r.task) {
+        const k = r.task;
+        r.busy++; k.remaining--; r.segDone++; r.timeline.push(k.id);
+        const p = pointAlong(r.path, r.segDone / Math.max(1, r.segWork));
+        if (p) { r.x = p.x; r.y = p.y; }
+        if (k.remaining <= 0) {
+          k.state = 'done'; k.finish = t + 1; k.response = k.finish - k.arrival;
+          k.waiting = Math.max(0, k.response - k.c);
+          k.onTime = !k.missed && k.finish <= k.deadline;
+          r.completed++;
+          this._log(k.onTime ? 'done' : 'late', k.onTime
+            ? `انتهت المهمة T${k.id} بنجاح عند ${k.finish} ضمن الموعد (${k.deadline}) — زمن الاستجابة ${k.response} ث`
+            : `انتهت المهمة T${k.id} متأخرة عند ${k.finish} (موعدها كان ${k.deadline})`);
+          r.task = null; r.state = 'idle'; r.path = null;
+        }
+      } else {
+        r.timeline.push(-1);
+        const h = homePoint(r.index), d = dist(r, h); // الروبوت الفارغ يعود لمنطقة الانتظار
+        if (d > 0.001) { const s = Math.min(1, 0.06 / d); r.x += (h.x - r.x) * s; r.y += (h.y - r.y) * s; }
+      }
+      if (r.timeline.length > 400) r.timeline.shift();
+    }
+  }
+  _record() {
+    const s = computeStats(this);
+    this.history.push({ t: this.time, done: s.done, missed: s.missed, util: s.util });
+    if (this.history.length > 2000) this.history.shift();
+  }
+}
+
+// متحكم التشغيل: بدء/إيقاف مؤقت/استئناف/خطوة/إعادة تشغيل (منفصل عن الواجهة ليسهل اختباره)
+class SimController {
+  constructor(factory) { this.factory = factory; this.reset(); }
+  reset() { this.sim = this.factory(); this.running = false; this.started = false; this.acc = 0; }
+  start() { this.running = true; this.started = true; }
+  pause() { this.running = false; }
+  resume() { if (this.started) this.running = true; }
+  stepOnce() { this.running = false; this.started = true; this.sim.step(); }
+  // يتقدم بعدد خطوات يتناسب مع الزمن الحقيقي المنقضي والسرعة المختارة (دون تجميد الواجهة)
+  advance(seconds, ticksPerSecond) {
+    if (!this.running) return 0;
+    this.acc += seconds * ticksPerSecond;
+    let n = 0;
+    while (this.acc >= 1 && n < 60) { this.sim.step(); this.acc -= 1; n++; }
+    if (this.acc > 1) this.acc = 1;
+    return n;
+  }
+}
+
+/* =====================================================================
+   5) خوارزميات الجدولة: FCFS و EDF و Priority + الإيقاف المؤقت (Preemption)
+   ===================================================================== */
+// مفتاح الترتيب: القيمة الأصغر تُخدم أولاً
+Simulation.prototype.sortKey = function (k) {
+  switch (this.algorithm) {
+    case 'FCFS': return [k.arrival, k.id];                        // حسب وقت الوصول فقط
+    case 'EDF':  return [k.deadline, k.prio, k.arrival, k.id];    // أقرب موعد نهائي مطلق
+    default:     return [k.prio, k.deadline, k.arrival, k.id];    // أعلى أولوية (رقم أصغر)
+  }
+};
+Simulation.prototype.compare = function (a, b) {
+  const x = this.sortKey(a), y = this.sortKey(b);
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
+};
+Simulation.prototype._schedule = function (t) {
+  if (this.algorithm === 'PRIO') this._agePriorities(t);
+  const ready = this.tasks.filter(k => k.state === 'waiting').sort((a, b) => this.compare(a, b));
+  const canPreempt = this.preemption && ALGORITHMS[this.algorithm].preemptive;
+  for (const k of ready) {
+    if (k.state !== 'waiting') continue;
+    // أ) روبوت فارغ متاح؟ نختار الأقرب إلى نقطة البداية
+    const idle = this.robots.filter(r => r.state === 'idle' && !r.task && (k.target == null || r.id === k.target));
+    if (idle.length) {
+      const p = taskWaypoints(k)[0];
+      idle.sort((a, b) => dist(a, p) - dist(b, p) || a.id - b.id);
+      this._assign(k, idle[0], t);
+      continue;
+    }
+    // ب) لا يوجد روبوت فارغ: إن كان Preemption مسموحاً نوقف المهمة الأقل أهمية
+    if (canPreempt && k.target == null) {
+      const running = this.robots.filter(r => r.state === 'busy' && r.task).map(r => r.task).sort((a, b) => this.compare(b, a));
+      const victim = running[0];
+      if (victim && this.compare(k, victim) < 0) { this._preempt(victim, k, t); continue; }
+    }
+    // ج) تنتظر المهمة (جدولة تعاونية): نشرح للمستخدم سبب انتظار المهمة الطارئة
+    if (k.type === 'emergency' && !k.waitLogged) {
+      k.waitLogged = true;
+      this._log('emerg', canPreempt
+        ? `المهمة الطارئة T${k.id} تنتظر لأن كل الروبوتات تنفذ مهام بأهمية مساوية أو أعلى`
+        : `المهمة الطارئة T${k.id} تنتظر انتهاء مهمة جارية (${this.algorithm === 'FCFS' ? 'FCFS غير استباقي' : 'Preemption معطّل'} — جدولة تعاونية)، ثم تأخذ أول روبوت يتحرر`);
+    }
+  }
+};
+// رفع أولوية المهمة المنتظرة إذا اقتربت من موعدها (Aging) — يمنع تجويع المهام منخفضة الأولوية
+Simulation.prototype._agePriorities = function (t) {
+  for (const k of this.tasks) {
+    if (k.state === 'waiting' && !k.boosted && k.prio > 1 && k.deadline - t - k.remaining <= 1) {
+      const old = k.prio; k.boosted = true; k.prio = Math.max(1, k.prio - 2);
+      this._log('prio', `تم تغيير أولوية المهمة T${k.id} من ${old} إلى ${k.prio} لاقتراب موعدها النهائي (Aging)`);
+    }
+  }
+};
+Simulation.prototype._assign = function (k, r, t) {
+  const resumed = k.start != null;
+  k.state = 'running'; k.robot = r.id; if (!resumed) k.start = t;
+  r.task = k; r.state = 'busy';
+  r.path = [{ x: r.x, y: r.y }, ...taskWaypoints(k)];
+  r.segWork = k.remaining; r.segDone = 0;
+  const why = this.algorithm === 'FCFS' ? `الأقدم وصولاً (وصلت عند ${k.arrival})`
+            : this.algorithm === 'EDF' ? `أقرب موعد نهائي (${k.deadline})` : `أعلى أولوية (${k.prio})`;
+  this._log('select', `تم اختيار المهمة T${k.id} بواسطة ${ALGORITHMS[this.algorithm].short}: ${why}`);
+  this._log('start', `${resumed ? 'استُؤنف' : 'بدأ'} تنفيذ T${k.id} (${k.label}) على الروبوت ${r.name}`);
+};
+Simulation.prototype._preempt = function (victim, k, t) {
+  const r = this.robots.find(x => x.task === victim);
+  victim.state = 'waiting'; victim.robot = null;
+  victim.remaining += PREEMPT_COST; victim.work += PREEMPT_COST; victim.preemptions++;
+  this.preemptCount++;
+  r.task = null; r.state = 'idle';
+  this._log('preempt', `إيقاف مؤقت (Preemption): أُوقفت T${victim.id} على ${r.name} لصالح T${k.id} الأهم، وستُستأنف لاحقاً بالزمن المتبقي (+${PREEMPT_COST} ث كلفة تبديل)`);
+  this._assign(k, r, t);
+};
+
+/* =====================================================================
+   6) معالجة الأحداث: وصول المهام، المهام الدورية، الأعطال والإصلاح
+   ===================================================================== */
+Simulation.prototype._handleEvents = function (t) {
+  // إصلاح الروبوتات المعطلة عند انتهاء مدة العطل + إضافة مهمة صيانة فحص
+  for (const r of this.robots) {
+    if (r.state === 'broken' && t >= r.brokenUntil) {
+      r.state = 'idle';
+      this._log('repair', `تم إصلاح الروبوت ${r.name} وعاد للخدمة`);
+      this._addTask({ type: 'maint', target: r.id, c: TASK_TYPES.maint.cMin }, t, `(فحص صيانة بعد إصلاح ${r.name})`);
+    }
+  }
+  while (this.failIdx < this.failures.length && this.failures[this.failIdx].t <= t) {
+    const f = this.failures[this.failIdx++]; this._failRobot(f.robot, f.duration, t);
+  }
+  while (this.arrIdx < this.arrivals.length && this.arrivals[this.arrIdx].t <= t) this._addTask(this.arrivals[this.arrIdx++], t);
+  // المهام الدورية: تُطلق نسخة جديدة كل Period، وموعدها النهائي = نهاية الفترة
+  if (t < this.horizon) {
+    for (const p of this.periodic) {
+      if (t >= p.offset && (t - p.offset) % p.period === 0) {
+        const n = (this.instanceCount[p.type] = (this.instanceCount[p.type] || 0) + 1);
+        this._addTask({ type: p.type, c: p.c, period: p.period, shelf: (n * 5) % 12, shelf2: (n * 5 + 7) % 12 }, t, `(النسخة رقم ${n})`);
+      }
+    }
+  }
+  while (this.injIdx < this.injections.length && this.injections[this.injIdx].t <= t) {
+    const x = this.injections[this.injIdx++];
+    if (x.action === 'fail') this._failRobot(x.robot, x.duration, t);
+    else this._addTask(x, t, '(أضافها المستخدم)');
+  }
+};
+Simulation.prototype._addTask = function (spec, t, note) {
+  const k = createTask(this.nextId++, spec, t);
+  this.tasks.push(k);
+  this._log('arrive', `وصلت مهمة جديدة T${k.id}: ${k.label} — ${KIND_LABEL[k.kind]} — C=${k.c} — الموعد ${k.deadline} (${k.hard ? 'صارم' : 'مرن'})${note ? ' ' + note : ''}`);
+  if (k.type === 'emergency') {
+    const canPreempt = this.preemption && ALGORITHMS[this.algorithm].preemptive;
+    this._log('emerg', `حدثت حالة طوارئ (T${k.id}) عند الرف ${SHELVES[k.shelf % 12].name}: ` + (canPreempt
+      ? 'إن لم يوجد روبوت فارغ سيُوقف النظام مؤقتاً أقل المهام أهمية ويعيد جدولتها'
+      : 'الخوارزمية الحالية لا توقف المهام الجارية، فستنتظر الطارئة أول روبوت يتحرر'));
+  }
+  return k;
+};
+Simulation.prototype._failRobot = function (idx, duration, t) {
+  const r = this.robots[idx];
+  if (!r || r.state === 'broken') return;
+  this._log('fail', `توقف الروبوت ${r.name} بسبب عطل لمدة ${duration} ث`);
+  if (r.task) {
+    const k = r.task;
+    k.state = 'waiting'; k.robot = null; k.preemptions++; this.rescheduleCount++;
+    this._log('resched', `تمت إعادة جدولة المهام: أُعيدت T${k.id} إلى الطابور (المتبقي ${k.remaining} ث) لتُسند إلى روبوت آخر`);
+  }
+  r.task = null; r.path = null; r.state = 'broken'; r.brokenUntil = t + Math.max(1, duration | 0);
+};
+
+/* =====================================================================
+   9) حساب الإحصائيات
+   ===================================================================== */
+// كثافة الطلب: مجموع (المتبقي ÷ الزمن حتى الموعد) ÷ عدد الروبوتات المتاحة — أكبر من 100% يعني حملاً زائداً
+function loadDensity(sim) {
+  const avail = sim.robots.filter(r => r.state !== 'broken').length;
+  let d = 0, n = 0;
+  for (const k of sim.tasks) if ((k.state === 'waiting' || k.state === 'running') && !k.missed) { d += k.remaining / Math.max(1, k.deadline - sim.time); n++; }
+  if (!avail) return n ? 999 : 0;
+  return d / avail * 100;
+}
+function computeStats(sim) {
+  let done = 0, onTime = 0, running = 0, waiting = 0, missed = 0, aborted = 0, sumW = 0, sumR = 0, emTotal = 0, emOk = 0;
+  for (const k of sim.tasks) {
+    if (k.state === 'done') { done++; sumW += k.waiting; sumR += k.response; if (k.onTime) onTime++; }
+    else if (k.state === 'running') running++;
+    else if (k.state === 'waiting') waiting++;
+    else if (k.state === 'aborted') aborted++;
+    if (k.missed) missed++;
+    if (k.kind === 'sporadic') { emTotal++; if (k.state === 'done' && k.onTime) emOk++; }
+  }
+  let busy = 0, avail = 0;
+  for (const r of sim.robots) { busy += r.busy; avail += r.avail; }
+  return { total: sim.tasks.length, done, onTime, running, waiting, missed, aborted,
+           avgWait: done ? sumW / done : 0, avgResp: done ? sumR / done : 0,
+           util: avail ? busy / avail * 100 : 0, emTotal, emOk,
+           preemptions: sim.preemptCount, reschedules: sim.rescheduleCount, density: loadDensity(sim) };
+}
+// تشغيل الخوارزميات الثلاث على نفس المدخلات حتى انتهاء كل المهام
+function runComparison(opts) {
+  return Object.keys(ALGORITHMS).map(alg => {
+    const s = new Simulation({ ...opts, algorithm: alg });
+    let guard = 0;
+    while (!s.complete && guard++ < s.horizon + 500) s.step();
+    return { alg, sim: s, stats: computeStats(s) };
+  });
+}
+
+/* =====================================================================
+   10) سجل الأحداث
+   ===================================================================== */
+Simulation.prototype._log = function (type, msg) {
+  this.log.push({ seq: ++this.logSeq, t: this.time, type, msg });
+  if (this.log.length > 3000) this.log.splice(0, 500);
+};
+
+/* =====================================================================
+   الاختبارات الآلية (تُستدعى من تبويب الاختبارات)
+   ===================================================================== */
+const EMPTY_PLAN = () => ({ arrivals: [], periodic: [], failures: [] });
+function runSteps(s, n) { for (let i = 0; i < n; i++) s.step(); return s; }
+function runTests() {
+  const tests = [];
+  const add = (name, input, expected, fn) => {
+    let actual = '', pass = false;
+    try { const r = fn(); actual = r.actual; pass = !!r.pass; } catch (e) { actual = 'خطأ: ' + e.message; }
+    tests.push({ name, input, expected, actual, pass });
+  };
+
+  add('تنفيذ مهمة واحدة', 'روبوت واحد، مهمة نقل عادية C=4 تصل عند 0، الموعد 12',
+    'تبدأ عند 0 وتنتهي عند 4، الانتظار 0، ضمن الموعد', () => {
+      const s = new Simulation({ robots: 1, algorithm: 'EDF', plan: EMPTY_PLAN(), horizon: 0 });
+      s.inject({ action: 'task', type: 'normal', c: 4 }); runSteps(s, 6);
+      const k = s.tasks[0];
+      return { actual: `البدء ${k.start}، الانتهاء ${k.finish}، الانتظار ${k.waiting}، ضمن الموعد: ${k.onTime ? 'نعم' : 'لا'}`,
+               pass: k.start === 0 && k.finish === 4 && k.waiting === 0 && k.onTime };
+    });
+
+  add('وصول عدة مهام في نفس الوقت', 'روبوتان، EDF، أربع مهام C=3 عند 0 بمواعيد 20 و8 و12 و6',
+    'تبدأ T4 وT2 (الأقرب موعداً) عند 0، ثم T3 وT1 عند 3، وكلها ضمن الموعد', () => {
+      const s = new Simulation({ robots: 2, algorithm: 'EDF', plan: EMPTY_PLAN(), horizon: 0 });
+      [20, 8, 12, 6].forEach(d => s.inject({ action: 'task', type: 'normal', c: 3, dl: d }));
+      runSteps(s, 8);
+      const st = s.tasks.map(k => `T${k.id}:${k.start}`).join('، ');
+      return { actual: `أوقات البدء ${st}؛ ضمن الموعد ${s.tasks.filter(k => k.onTime).length}/4`,
+               pass: s.tasks[3].start === 0 && s.tasks[1].start === 0 && s.tasks[2].start === 3 && s.tasks[0].start === 3 && s.tasks.every(k => k.onTime) };
+    });
+
+  add('وصول مهمة عاجلة أثناء تنفيذ مهمة عادية', 'روبوت واحد: عادية C=8 عند 0 (موعد 24)، عاجلة صارمة C=3 عند 2 (موعد 8). مرة بـ EDF ومرة بـ FCFS',
+    'EDF: إيقاف مؤقت للعادية، العاجلة تنتهي عند 5، العادية عند 12. FCFS: العاجلة تنتظر فتُلغى عند 8', () => {
+      const plan = () => ({ arrivals: [{ t: 0, type: 'normal', c: 8 }, { t: 2, type: 'urgent', c: 3 }], periodic: [], failures: [] });
+      const e = runSteps(new Simulation({ robots: 1, algorithm: 'EDF', plan: plan(), horizon: 0 }), 15);
+      const f = runSteps(new Simulation({ robots: 1, algorithm: 'FCFS', plan: plan(), horizon: 0 }), 15);
+      const [en, eu] = e.tasks, [, fu] = f.tasks;
+      return { actual: `EDF: العاجلة انتهت ${eu.finish} (ضمن الموعد: ${eu.onTime ? 'نعم' : 'لا'})، العادية أوقفت ${en.preemptions} مرة وانتهت ${en.finish}. FCFS: العاجلة ${STATE_LABEL[fu.state]}`,
+               pass: eu.finish === 5 && eu.onTime && en.preemptions === 1 && en.finish === 12 && fu.state === 'aborted' };
+    });
+
+  add('تجاوز الموعد النهائي', 'روبوتان: مهمة مرنة C=5 بموعد 3، ومهمة صارمة C=5 بموعد 3، كلاهما عند 0',
+    'المرنة تُكمل متأخرة عند 5، الصارمة تُلغى عند 3، عدد التجاوزات 2', () => {
+      const s = new Simulation({ robots: 2, algorithm: 'EDF', plan: EMPTY_PLAN(), horizon: 0 });
+      s.inject({ action: 'task', type: 'normal', c: 5, dl: 3 });
+      s.inject({ action: 'task', type: 'urgent', c: 5, dl: 3 });
+      runSteps(s, 8);
+      const [a, b] = s.tasks, st = computeStats(s);
+      return { actual: `المرنة: ${STATE_LABEL[a.state]} عند ${a.finish} متأخرة=${a.late ? 'نعم' : 'لا'}؛ الصارمة: ${STATE_LABEL[b.state]}؛ التجاوزات ${st.missed}`,
+               pass: a.state === 'done' && a.finish === 5 && a.late && b.state === 'aborted' && st.missed === 2 };
+    });
+
+  add('تعطل روبوت', 'روبوتان، مهمة C=10 عند 0، يتعطل الروبوت المنفذ عند 3 لمدة 10',
+    'تُعاد جدولة المهمة على الروبوت الآخر عند 3 وتنتهي عند 10، ويُصلح المعطل عند 13 وتُضاف له مهمة صيانة', () => {
+      const s = new Simulation({ robots: 2, algorithm: 'FCFS', plan: EMPTY_PLAN(), horizon: 0 });
+      s.inject({ action: 'task', type: 'normal', c: 10 }); runSteps(s, 3);
+      const first = s.robots.find(r => r.task === s.tasks[0]);
+      s.inject({ action: 'fail', robot: first.index, duration: 10 }); runSteps(s, 25);
+      const k = s.tasks[0], m = s.tasks.find(x => x.type === 'maint');
+      return { actual: `المهمة نُقلت من ${first.name} إلى R${k.robot} وانتهت عند ${k.finish}؛ إعادات الجدولة ${s.rescheduleCount}؛ مهمة صيانة: ${m ? 'T' + m.id + ' ' + STATE_LABEL[m.state] + ' عند ' + m.arrival : 'لا يوجد'}`,
+               pass: k.robot !== first.id && k.finish === 10 && s.rescheduleCount === 1 && m && m.arrival === 13 && m.robot === first.id };
+    });
+
+  add('عدد مهام أكبر من قدرة النظام', 'روبوت واحد، EDF، ثماني مهام C=5 عند 0 وموعد كل منها 15',
+    'مؤشر الحمل > 100% (Overload)، تُنجز 3 مهام فقط ضمن الموعد وتتجاوز 5 مهام', () => {
+      const s = new Simulation({ robots: 1, algorithm: 'EDF', plan: EMPTY_PLAN(), horizon: 0 });
+      for (let i = 0; i < 8; i++) s.inject({ action: 'task', type: 'normal', c: 5, dl: 15 });
+      s.step(); const dens = loadDensity(s); runSteps(s, 45);
+      const st = computeStats(s);
+      return { actual: `مؤشر الحمل بعد أول ثانية ${dens.toFixed(0)}%؛ ضمن الموعد ${st.onTime}؛ تجاوزات ${st.missed}`,
+               pass: dens > 100 && st.onTime === 3 && st.missed === 5 };
+    });
+
+  add('مقارنة FCFS مع EDF', 'السيناريو 2 (حمل مرتفع)، 4 روبوتات، البذرة 2026، Preemption مفعّل',
+    'EDF يفقد مواعيد أقل من FCFS ويخدم مهاماً طارئة/عاجلة ضمن الموعد أكثر', () => {
+      const r = runComparison({ scenario: 'high', robots: 4, preemption: true, seed: 2026 });
+      const f = r.find(x => x.alg === 'FCFS').stats, e = r.find(x => x.alg === 'EDF').stats;
+      return { actual: `FCFS: تجاوزات ${f.missed}، طارئة ضمن الموعد ${f.emOk}/${f.emTotal} — EDF: تجاوزات ${e.missed}، طارئة ضمن الموعد ${e.emOk}/${e.emTotal}`,
+               pass: e.missed < f.missed && e.emOk > f.emOk };
+    });
+
+  add('إعادة تشغيل المحاكاة', 'تشغيل السيناريو 1 لمدة 60 ث، ثم إعادة التشغيل، ثم 60 ث مرة أخرى',
+    'بعد الإعادة: الزمن 0 ولا مهام قديمة، والتشغيل الثاني يعطي نفس النتائج تماماً دون تكرار', () => {
+      const c = new SimController(() => new Simulation({ scenario: 'normal', robots: 4, seed: 2026, algorithm: 'EDF' }));
+      runSteps(c.sim, 60); const a = JSON.stringify(computeStats(c.sim));
+      c.reset(); const t0 = c.sim.time, n0 = c.sim.tasks.length;
+      runSteps(c.sim, 60); const b = JSON.stringify(computeStats(c.sim));
+      return { actual: `بعد الإعادة: الزمن ${t0}، عدد المهام ${n0}؛ تطابق نتائج التشغيلين: ${a === b ? 'نعم' : 'لا'} (${c.sim.tasks.length} مهمة)`,
+               pass: t0 === 0 && n0 === 0 && a === b };
+    });
+
+  add('الإيقاف المؤقت والاستئناف', 'بدء بسرعة 4 خطوات/ث لمدة ثانية، إيقاف مؤقت لثانية، ثم استئناف لنصف ثانية',
+    'الزمن 4 ثم يبقى 4 أثناء الإيقاف ثم يصبح 6', () => {
+      const c = new SimController(() => new Simulation({ scenario: 'normal', robots: 4 }));
+      c.start(); c.advance(1, 4); const a = c.sim.time;
+      c.pause(); c.advance(1, 4); const b = c.sim.time;
+      c.resume(); c.advance(0.5, 4); const d = c.sim.time;
+      return { actual: `${a} ← ${b} ← ${d}`, pass: a === 4 && b === 4 && d === 6 };
+    });
+
+  add('التنفيذ خطوة بخطوة', 'محاكاة جديدة متوقفة، الضغط على «خطوة» ثلاث مرات',
+    'الزمن 3 والمحاكاة لا تعمل تلقائياً', () => {
+      const c = new SimController(() => new Simulation({ scenario: 'normal', robots: 4 }));
+      c.stepOnce(); c.stepOnce(); c.stepOnce(); c.advance(2, 10);
+      return { actual: `الزمن ${c.sim.time}، التشغيل التلقائي: ${c.running ? 'يعمل' : 'متوقف'}`, pass: c.sim.time === 3 && !c.running };
+    });
+  return tests;
+}
+
+/* =====================================================================
+   7) تحديث الواجهة
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const SPEEDS = [0.5, 1, 2, 4, 6, 10, 15, 25];
+const ui = { ctrl: null, dirty: true, lastUi: 0, lastTs: 0, speed: 4, disp: [], uiRng: mulberry32((Date.now() % 1e6) | 0), cmpDone: false, testsDone: false };
+const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('ar-EG');
+const num = v => Number(v).toLocaleString('ar-EG');
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function readSettings() {
+  let seed = parseInt($('seedInput').value, 10);
+  if (!Number.isFinite(seed) || seed < 1 || seed > 999999) { seed = 2026; $('seedInput').value = seed; }
+  return { algorithm: $('algSelect').value, scenario: $('scenarioSelect').value, robots: +$('robotsSelect').value,
+           preemption: $('preemptToggle').checked, seed };
+}
+function buildController() {
+  ui.ctrl = new SimController(() => new Simulation(readSettings()));
+  ui.disp = ui.ctrl.sim.robots.map(r => ({ x: r.x, y: r.y }));
+  markDirty();
+}
+function restart(note) {
+  ui.ctrl.factory = () => new Simulation(readSettings());
+  ui.ctrl.reset();
+  ui.disp = ui.ctrl.sim.robots.map(r => ({ x: r.x, y: r.y }));
+  if (note) ui.ctrl.sim._log('info', note);
+  markDirty();
+}
+const markDirty = () => { ui.dirty = true; };
+
+function updateUI() {
+  const sim = ui.ctrl.sim, s = computeStats(sim), c = ui.ctrl;
+  // حالة التشغيل والأزرار
+  const state = c.running ? 'تعمل' : c.started ? (sim.complete ? 'انتهى السيناريو' : 'موقوفة مؤقتاً') : 'جاهزة للبدء';
+  $('runText').textContent = `${state} — t = ${num(sim.time)} ث`;
+  $('runDot').className = 'dot' + (c.running ? ' on' : c.started ? ' paused' : '');
+  $('btnStart').disabled = c.running;
+  $('btnPause').disabled = !c.running;
+  $('btnResume').disabled = c.running || !c.started;
+
+  const avail = sim.robots.filter(r => r.state !== 'broken').length;
+  const cards = [
+    ['عدد الروبوتات', num(sim.robots.length), `${num(avail)} متاحة للعمل`],
+    ['المهام الكلية', num(s.total), `${num(s.waiting)} بالانتظار`],
+    ['المهام المنجزة', num(s.done), `${num(s.onTime)} ضمن الموعد`, 'good'],
+    ['قيد التنفيذ', num(s.running), `من أصل ${num(sim.robots.length)} روبوتات`],
+    ['تجاوزت الموعد النهائي', num(s.missed), `${num(s.aborted)} أُلغيت (صارمة)`, s.missed ? 'hot' : ''],
+    ['نسبة استخدام النظام', fmt(s.util, 0) + '%', 'زمن الانشغال ÷ الزمن المتاح'],
+    ['الوقت الافتراضي', num(sim.time) + ' ث', `أفق السيناريو ${num(sim.horizon)} ث`],
+    ['خوارزمية الجدولة', ALGORITHMS[sim.algorithm].short, sim.preemption && ALGORITHMS[sim.algorithm].preemptive ? 'استباقية (Preemptive)' : 'غير استباقية (تعاونية)']
+  ];
+  $('mainStats').innerHTML = cards.map(([k, v, sub, cls]) => `<div class="stat ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
+  const dens = s.density, over = dens > 100;
+  const sub = [
+    ['متوسط زمن الانتظار', fmt(s.avgWait) + ' ث'],
+    ['متوسط زمن الاستجابة', fmt(s.avgResp) + ' ث'],
+    ['الطارئة/العاجلة ضمن الموعد', `${num(s.emOk)} / ${num(s.emTotal)}`],
+    ['مرات الإيقاف المؤقت', num(s.preemptions)],
+    ['إعادات الجدولة (أعطال)', num(s.reschedules)],
+    ['مؤشر الحمل (كثافة الطلب)', (dens >= 999 ? '∞' : fmt(dens, 0) + '%') + (over ? ' — حمل زائد' : ' — قابل للجدولة'), over ? 'hot' : 'good']
+  ];
+  $('subStats').innerHTML = sub.map(([k, v, cls]) => `<div class="stat ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  // قائمة الروبوتات
+  $('robotList').innerHTML = sim.robots.map(r => {
+    const key = robotColorKey(r, sim.time), k = r.task;
+    const desc = r.state === 'broken' ? `معطل حتى ${r.brokenUntil}`
+      : k ? `T${k.id} ${k.label} — متبقٍ ${k.remaining} ث — الموعد ${k.deadline}` : 'متاح بانتظار مهمة';
+    const pct = k ? Math.round((1 - k.remaining / k.work) * 100) : 0;
+    const util = r.avail ? Math.round(r.busy / r.avail * 100) : 0;
+    return `<div class="rb"><span class="chip" style="background:var(--${key})">${r.name}</span><b>${desc}</b>
+      <span class="muted" style="grid-column:2">أنجز ${num(r.completed)} مهمة — استخدام ${num(util)}%</span>
+      <div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+
+  renderTasks(sim);
+  renderLog(sim);
+  drawProgress(sim);
+  drawGantt(sim);
+}
+
+function renderTasks(sim) {
+  const f = $('taskFilter').value;
+  let list = sim.tasks;
+  if (f === 'active') list = list.filter(k => k.state === 'waiting' || k.state === 'running');
+  else if (f === 'done') list = list.filter(k => k.state === 'done');
+  else if (f === 'missed') list = list.filter(k => k.missed);
+  list = list.slice(-200).reverse();
+  if (!list.length) { $('taskBody').innerHTML = `<tr><td colspan="15" class="muted">لا توجد مهام لعرضها بعد — اضغط «بدء المحاكاة» أو «خطوة».</td></tr>`; return; }
+  $('taskBody').innerHTML = list.map(k => {
+    const execSoFar = k.work - k.remaining;
+    const wait = k.state === 'done' ? k.waiting : k.state === 'aborted' ? '—' : Math.max(0, sim.time - k.arrival - execSoFar);
+    const ok = k.state === 'done' ? (k.onTime ? '<span class="yes">نعم</span>' : '<span class="no">لا (متأخرة)</span>')
+             : k.state === 'aborted' ? '<span class="no">لا (فاشلة)</span>' : k.missed ? '<span class="no">لا</span>' : '—';
+    return `<tr><td>T${k.id}</td><td>${k.label}${k.manual ? ' *' : ''}</td><td>${KIND_LABEL[k.kind]}</td><td>${k.arrival}</td><td>${k.c}${k.work > k.c ? ` (+${k.work - k.c})` : ''}</td>
+      <td>${k.period ?? '—'}</td><td>${k.prio}${k.boosted ? ` ↑ (كانت ${k.basePrio})` : ''}</td><td>${k.deadline} ${k.hard ? 'صارم' : 'مرن'}</td>
+      <td>${k.robot ? 'R' + k.robot : k.target ? 'R' + k.target + ' فقط' : '—'}</td><td><span class="st ${k.state}">${STATE_LABEL[k.state]}</span>${k.preemptions ? ` <small>أوقفت ${k.preemptions}</small>` : ''}</td>
+      <td>${k.start ?? '—'}</td><td>${k.finish ?? '—'}</td><td>${wait}</td><td>${k.response ?? '—'}</td><td>${ok}</td></tr>`;
+  }).join('');
+}
+
+function renderLog(sim) {
+  const f = $('logFilter').value;
+  const important = ['miss', 'emerg', 'preempt', 'fail', 'resched', 'prio', 'late', 'repair', 'algo'];
+  const flow = ['arrive', 'select', 'start', 'done', 'late'];
+  let list = sim.log;
+  if (f === 'important') list = list.filter(e => important.includes(e.type));
+  else if (f === 'flow') list = list.filter(e => flow.includes(e.type));
+  list = list.slice(-250).reverse();
+  const box = $('logBox');
+  box.innerHTML = list.map(e => `<div><span class="tm">t=${e.t}</span><span class="tg ${e.type}">${LOG_LABEL[e.type] || e.type}</span><span class="tx"></span></div>`).join('');
+  // النص يُضاف كنص عادي (textContent) لحماية الصفحة
+  box.querySelectorAll('.tx').forEach((el, i) => { el.textContent = list[i].msg; });
+}
+
+/* =====================================================================
+   8) الرسم على Canvas
+   ===================================================================== */
+function fitCanvas(cv, ratio, minH, maxH) {
+  const w = cv.clientWidth || 600;
+  const h = Math.max(minH, Math.min(maxH || 9999, Math.round(w * ratio)));
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px';
+  }
+  const ctx = cv.getContext('2d');
+  if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+function animateRobots(dt) {
+  const sim = ui.ctrl.sim;
+  sim.robots.forEach((r, i) => {
+    const d = ui.disp[i] || (ui.disp[i] = { x: r.x, y: r.y });
+    const a = Math.min(1, dt * 7);
+    d.x += (r.x - d.x) * a; d.y += (r.y - d.y) * a;
+  });
+}
+function drawWarehouse(ts) {
+  const cv = $('warehouse'); if (!cv.offsetParent) return;
+  const f = fitCanvas(cv, 0.58, 260, 620); if (!f) return;
+  const { ctx, w, h } = f, sim = ui.ctrl.sim;
+  const X = v => v * w, Y = v => v * h;
+  const ink = css('--ink'), muted = css('--muted'), line = css('--line');
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = css('--floor'); ctx.fillRect(0, 0, w, h);
+  // شبكة أرضية خفيفة
+  ctx.strokeStyle = line; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
+  for (let gx = 0; gx <= 20; gx++) { ctx.beginPath(); ctx.moveTo(X(gx / 20), 0); ctx.lineTo(X(gx / 20), h); ctx.stroke(); }
+  for (let gy = 0; gy <= 12; gy++) { ctx.beginPath(); ctx.moveTo(0, Y(gy / 12)); ctx.lineTo(w, Y(gy / 12)); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+  const fs = Math.max(10, Math.min(14, w / 55));
+  const zone = (a, title, color) => {
+    ctx.fillStyle = color; ctx.globalAlpha = 0.14; ctx.fillRect(X(a.x), Y(a.y), X(a.w), Y(a.h)); ctx.globalAlpha = 1;
+    ctx.strokeStyle = color; ctx.setLineDash([6, 4]); ctx.strokeRect(X(a.x), Y(a.y), X(a.w), Y(a.h)); ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = `600 ${fs}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(title, X(a.x + a.w / 2), Y(a.y) + fs);
+  };
+  zone(DOCK_AREA, 'منطقة الشحن', css('--accent'));
+  zone(MAINT_AREA, 'محطة الصيانة', '#8c7558');
+  zone(HOME_AREA, 'منطقة الانتظار والشحن الكهربائي', css('--ok'));
+  ctx.fillStyle = ink; ctx.font = `600 ${fs}px sans-serif`; ctx.textAlign = 'center';
+  ctx.fillText('منطقة التخزين', X(0.72), Y(0.045));
+  // أرصفة الشحن
+  DOCKS.forEach((d, i) => {
+    ctx.fillStyle = css('--accent'); ctx.fillRect(X(0.06), Y(d.y) - 9, X(0.07), 18);
+    ctx.fillStyle = '#fff'; ctx.font = `${fs - 1}px sans-serif`; ctx.fillText('رصيف ' + (i + 1), X(0.095), Y(d.y));
+  });
+  // الرفوف + تمييز رف حالة الطوارئ
+  const hazards = new Set(sim.tasks.filter(k => k.type === 'emergency' && (k.state === 'waiting' || k.state === 'running')).map(k => k.shelf % 12));
+  const blink = Math.sin(ts / 180) > 0;
+  SHELVES.forEach((s, i) => {
+    ctx.fillStyle = css('--shelf'); ctx.fillRect(X(s.x), Y(s.y), X(s.w), Y(s.h));
+    ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.strokeRect(X(s.x), Y(s.y), X(s.w), Y(s.h));
+    for (let b = 1; b < 3; b++) { ctx.beginPath(); ctx.moveTo(X(s.x), Y(s.y + s.h * b / 3)); ctx.lineTo(X(s.x + s.w), Y(s.y + s.h * b / 3)); ctx.stroke(); }
+    ctx.fillStyle = ink; ctx.font = `700 ${fs}px sans-serif`; ctx.fillText(s.name, X(s.x + s.w / 2), Y(s.y + s.h / 2));
+    if (hazards.has(i)) {
+      ctx.strokeStyle = css('--bad'); ctx.lineWidth = blink ? 4 : 2;
+      ctx.strokeRect(X(s.x) - 4, Y(s.y) - 4, X(s.w) + 8, Y(s.h) + 8);
+      ctx.fillStyle = css('--bad'); ctx.font = `700 ${fs}px sans-serif`; ctx.fillText('خطر', X(s.x + s.w / 2), Y(s.y) - fs * 0.6);
+    }
+  });
+  // مسارات الروبوتات
+  const rad = Math.max(10, Math.min(18, w / 42));
+  sim.robots.forEach((r, i) => {
+    if (!r.task || !r.path) return;
+    const d = ui.disp[i], color = css('--' + robotColorKey(r, sim.time));
+    const p = pointAlong(r.path, r.segDone / Math.max(1, r.segWork));
+    const rest = r.path.slice((p ? p.seg : 0) + 1);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(X(d.x), Y(d.y)); rest.forEach(q => ctx.lineTo(X(q.x), Y(q.y))); ctx.stroke(); ctx.setLineDash([]);
+    const end = r.path[r.path.length - 1];
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(end.x), Y(end.y), 5, 0, Math.PI * 2); ctx.fill();
+  });
+  // الروبوتات
+  sim.robots.forEach((r, i) => {
+    const d = ui.disp[i], key = robotColorKey(r, sim.time), cx = X(d.x), cy = Y(d.y);
+    ctx.fillStyle = css('--' + key);
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = css('--panel'); ctx.lineWidth = 2; ctx.stroke();
+    if (r.task) { // حلقة نسبة الإنجاز
+      const frac = 1 - r.task.remaining / r.task.work;
+      ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, rad + 4, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = key === 'warn' ? '#111' : '#fff'; ctx.font = `700 ${Math.round(rad * 0.8)}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(r.name, cx, cy + 1);
+    if (r.state === 'broken') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - rad * .5, cy - rad * .5); ctx.lineTo(cx + rad * .5, cy + rad * .5); ctx.moveTo(cx + rad * .5, cy - rad * .5); ctx.lineTo(cx - rad * .5, cy + rad * .5); ctx.stroke(); }
+    const tag = r.state === 'broken' ? 'عطل' : r.task ? 'T' + r.task.id : '';
+    if (tag) { ctx.fillStyle = ink; ctx.font = `600 ${fs - 1}px sans-serif`; ctx.fillText(tag, cx, cy + rad + fs * 0.9); }
+  });
+}
+function drawProgress(sim) {
+  const cv = $('progressChart'); if (!cv.offsetParent) return;
+  const f = fitCanvas(cv, 0.42, 200, 300); if (!f) return;
+  const { ctx, w, h } = f, H = sim.history;
+  const pad = { l: 36, r: 40, t: 12, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = css('--line'); ctx.fillStyle = css('--muted'); ctx.font = '12px sans-serif'; ctx.lineWidth = 1;
+  ctx.direction = 'ltr';
+  const maxN = Math.max(5, ...H.map(p => p.done), ...H.map(p => p.missed));
+  const maxT = Math.max(20, H.length ? H[H.length - 1].t : 0), minT = H.length ? H[0].t : 0;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ph * (1 - i / 4);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(Math.round(maxN * i / 4), pad.l - 6, y);
+    ctx.textAlign = 'left'; ctx.fillText(25 * i + '%', pad.l + pw + 6, y);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('t=' + minT, pad.l, pad.t + ph + 6); ctx.fillText('t=' + maxT, pad.l + pw, pad.t + ph + 6);
+  ctx.textBaseline = 'middle';
+  if (H.length < 2) return;
+  const xs = p => pad.l + pw * (p.t - minT) / Math.max(1, maxT - minT);
+  const line = (color, fy, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash(dash || []);
+    ctx.beginPath(); H.forEach((p, i) => { const x = xs(p), y = pad.t + ph * (1 - fy(p)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+  };
+  line(css('--busy'), p => p.util / 100, [6, 4]);
+  line(css('--ok'), p => p.done / maxN);
+  line(css('--bad'), p => p.missed / maxN);
+}
+function drawGantt(sim) {
+  const cv = $('ganttChart'); if (!cv.offsetParent) return;
+  const rows = sim.robots.length;
+  const f = fitCanvas(cv, 0.42, 200, 300); if (!f) return;
+  const { ctx, w, h } = f, N = 60;
+  const pad = { l: 8, r: 40, t: 8, b: 22 }, pw = w - pad.l - pad.r, rh = (h - pad.t - pad.b) / rows, cw = pw / N;
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = '12px sans-serif'; ctx.textBaseline = 'middle';
+  sim.robots.forEach((r, i) => {
+    const y = pad.t + i * rh, tl = r.timeline.slice(-N);
+    ctx.fillStyle = css('--soft'); ctx.fillRect(pad.l, y + 2, pw, rh - 4);
+    // محور الزمن كالرسوم المعتادة: الأقدم يساراً والأحدث يميناً
+    tl.forEach((v, j) => {
+      const x = pad.l + pw - (tl.length - j) * cw;
+      if (v === -1) return;
+      ctx.fillStyle = v === -2 ? css('--bad') : (TASK_TYPES[(sim.tasks[v - 1] || {}).type] || TASK_TYPES.normal).color;
+      ctx.globalAlpha = v === -2 ? 0.5 : 1;
+      ctx.fillRect(x, y + 4, cw + 0.5, rh - 8); ctx.globalAlpha = 1;
+    });
+    ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.direction = 'ltr';
+    ctx.fillText(r.name, pad.l + pw + 8, y + rh / 2);
+  });
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('t=' + sim.time, pad.l + pw, h - pad.b + 6);
+  ctx.fillText('t=' + Math.max(0, sim.time - N), pad.l, h - pad.b + 6);
+}
+
+/* =====================================================================
+   6-ب) معالجة أحداث الواجهة (الأزرار والمدخلات)
+   ===================================================================== */
+function addManual(type, extra = {}) {
+  const T = TASK_TYPES[type], r = ui.uiRng, sim = ui.ctrl.sim;
+  const spec = { action: 'task', type, c: extra.c ?? randInt(r, T.cMin, T.cMax), shelf: randInt(r, 0, 11), shelf2: randInt(r, 0, 11), dock: randInt(r, 0, 2), manual: true };
+  if (extra.dl != null) spec.dl = extra.dl;
+  if (extra.hard != null) spec.hard = extra.hard;
+  sim.inject(spec);
+  sim._log('info', `أضاف المستخدم «${T.label}» — ستصل عند t=${sim.time}${ui.ctrl.running ? '' : ' (اضغط بدء أو خطوة لمعالجتها)'}`);
+  markDirty();
+}
+function bindEvents() {
+  $('btnStart').onclick = () => { if (ui.ctrl.sim.complete && ui.ctrl.started) restart('إعادة تشغيل السيناريو من البداية'); ui.ctrl.start(); markDirty(); };
+  $('btnPause').onclick = () => { ui.ctrl.pause(); ui.ctrl.sim._log('info', 'تم إيقاف المحاكاة مؤقتاً'); markDirty(); };
+  $('btnResume').onclick = () => { ui.ctrl.resume(); ui.ctrl.sim._log('info', 'تم استئناف المحاكاة'); markDirty(); };
+  $('btnRestart').onclick = () => restart();
+  $('btnStep').onclick = () => { ui.ctrl.stepOnce(); markDirty(); };
+  $('btnAddNormal').onclick = () => addManual('normal');
+  $('btnAddUrgent').onclick = () => addManual('urgent');
+  $('btnAddEmergency').onclick = () => addManual('emergency');
+  $('btnFail').onclick = () => {
+    const sim = ui.ctrl.sim;
+    const busy = sim.robots.filter(r => r.state === 'busy'), ok = sim.robots.filter(r => r.state !== 'broken');
+    const pool = busy.length ? busy : ok;
+    if (!pool.length) { setMsg('كل الروبوتات معطلة حالياً.', true); return; }
+    const r = pool[randInt(ui.uiRng, 0, pool.length - 1)];
+    sim.inject({ action: 'fail', robot: r.index, duration: 20 });
+    sim._log('info', `طلب المستخدم تعطيل الروبوت ${r.name} لمدة 20 ث`);
+    markDirty();
+  };
+  $('algSelect').onchange = e => { ui.ctrl.sim.setAlgorithm(e.target.value); markDirty(); };
+  $('preemptToggle').onchange = e => { ui.ctrl.sim.preemption = e.target.checked; ui.ctrl.sim._log('algo', `Preemption ${e.target.checked ? 'مفعّل' : 'معطّل'} من الآن`); markDirty(); };
+  $('btnScenario').onclick = () => restart('تم توليد السيناريو المختار — اضغط «بدء المحاكاة»');
+  $('robotsSelect').onchange = () => restart('تغيّر عدد الروبوتات فأُعيد تشغيل المحاكاة');
+  $('seedInput').onchange = () => restart('تغيّرت بذرة التوليد فأُعيد توليد السيناريو');
+  $('speedRange').oninput = e => { ui.speed = SPEEDS[+e.target.value] || 4; $('speedOut').textContent = ui.speed; };
+  $('taskFilter').onchange = markDirty;
+  $('logFilter').onchange = markDirty;
+  // نموذج المهمة المخصصة مع التحقق من صحة الإدخال
+  $('customForm').onsubmit = e => {
+    e.preventDefault();
+    const type = $('cType').value, cRaw = $('cExec').value.trim(), dRaw = $('cDeadline').value.trim();
+    const c = Number(cRaw);
+    if (!TASK_TYPES[type]) return setMsg('نوع المهمة غير صالح.', true);
+    if (cRaw === '' || !Number.isInteger(c) || c < 1 || c > 30) return setMsg('زمن التنفيذ يجب أن يكون عدداً صحيحاً بين 1 و30.', true);
+    let dl = null;
+    if (dRaw !== '') {
+      dl = Number(dRaw);
+      if (!Number.isInteger(dl) || dl < 1 || dl > 300) return setMsg('الموعد النسبي يجب أن يكون عدداً صحيحاً بين 1 و300، أو اتركه فارغاً.', true);
+    }
+    const hv = $('cHard').value, hard = hv === 'auto' ? null : hv === 'hard';
+    addManual(type, { c, dl, hard });
+    setMsg(dl != null && dl < c ? 'أُضيفت المهمة. تنبيه: الموعد أقصر من زمن التنفيذ، لذلك ستفقد موعدها حتماً.' : 'أُضيفت المهمة بنجاح.', false);
+  };
+  // التبويبات
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openTab(b.dataset.tab));
+  $('btnCompare').onclick = renderComparison;
+  $('btnTests').onclick = renderTests;
+  // حفظ أسماء الطلاب في المتصفح (إن كان التخزين متاحاً)
+  ['studentName', 'groupMembers', 'courseInfo'].forEach(id => {
+    try { const v = localStorage.getItem('rtw_' + id); if (v !== null) $(id).value = v; } catch (e) { }
+    $(id).addEventListener('input', () => { try { localStorage.setItem('rtw_' + id, $(id).value); } catch (e) { } });
+  });
+}
+function setMsg(text, err) { const m = $('formMsg'); m.textContent = text; m.className = 'msg ' + (err ? 'err' : 'okm'); }
+function openTab(name) {
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (name === 'compare' && !ui.cmpDone) renderComparison();
+  if (name === 'tests' && !ui.testsDone) renderTests();
+  markDirty();
+}
+
+// عرض نتائج المقارنة كجدول وأعمدة HTML
+function renderComparison() {
+  ui.cmpDone = true;
+  const opts = { scenario: $('cmpScenario').value, robots: +$('cmpRobots').value, preemption: $('cmpPreempt').checked, seed: readSettings().seed,
+                 injections: $('cmpManual').checked ? ui.ctrl.sim.injections : [] };
+  const res = runComparison(opts);
+  const metrics = [
+    ['avgWait', 'متوسط زمن الانتظار (ث)', 'low', v => fmt(v)],
+    ['done', 'عدد المهام المنجزة', 'high', v => num(v)],
+    ['missed', 'المواعيد النهائية المفقودة', 'low', v => num(v)],
+    ['util', 'نسبة استخدام الروبوتات %', 'none', v => fmt(v, 0) + '%'],
+    ['avgResp', 'متوسط زمن الاستجابة (ث)', 'low', v => fmt(v)],
+    ['emOk', 'الطارئة/العاجلة المخدومة ضمن الموعد', 'high', v => num(v)],
+    ['preemptions', 'مرات الإيقاف المؤقت', 'none', v => num(v)]
+  ];
+  const colors = { FCFS: '#8a8178', EDF: css('--busy'), PRIO: css('--accent') };
+  const bestOf = (key, dir) => { const vals = res.map(r => r.stats[key]); return dir === 'low' ? Math.min(...vals) : dir === 'high' ? Math.max(...vals) : null; };
+  const byAlg = a => res.find(r => r.alg === a).stats;
+  const f = byAlg('FCFS'), e = byAlg('EDF'), p = byAlg('PRIO');
+  const summary = `في ${SCENARIOS[opts.scenario].label} مع ${opts.robots} روبوتات: فقدت FCFS ${num(f.missed)} موعداً، مقابل ${num(e.missed)} لـ EDF و${num(p.missed)} لـ Priority. خدمت EDF ${num(e.emOk)} من ${num(e.emTotal)} مهمة طارئة/عاجلة ضمن الموعد، وFCFS ${num(f.emOk)} فقط.`;
+  const table = `<div class="card scroll" style="margin-top:14px"><table><thead><tr><th>المعيار</th>${res.map(r => `<th>${ALGORITHMS[r.alg].short}</th>`).join('')}</tr></thead><tbody>${metrics.map(([k, label, dir, fm]) => {
+      const best = bestOf(k, dir);
+      return `<tr><td>${label}</td>${res.map(r => `<td class="${best !== null && r.stats[k] === best ? 'best' : ''}">${fm(r.stats[k])}${k === 'emOk' ? ' / ' + num(r.stats.emTotal) : ''}</td>`).join('')}</tr>`;
+    }).join('')}<tr><td>إجمالي المهام / زمن الانتهاء</td>${res.map(r => `<td>${num(r.stats.total)} / t=${num(r.sim.time)}</td>`).join('')}</tr></tbody></table>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">القيمة الأفضل في كل معيار بالأخضر. «المنجزة» تشمل المهام المرنة المنتهية متأخرة؛ المهام الصارمة التي تجاوزت موعدها تُلغى ولا تُحسب منجزة.</p></div>`;
+  const bars = `<div class="cmp-bars">${metrics.map(([k, label, dir, fm]) => {
+      const max = Math.max(1e-9, ...res.map(r => r.stats[k]));
+      return `<div class="card metric"><h4>${label}</h4>${res.map(r => `<div class="brow"><span>${ALGORITHMS[r.alg].short}</span><span class="btrack"><i style="width:${(r.stats[k] / max * 100).toFixed(1)}%;background:${colors[r.alg]}"></i></span><span>${fm(r.stats[k])}</span></div>`).join('')}</div>`;
+    }).join('')}</div>`;
+  $('cmpOut').innerHTML = `<p class="summary"></p>${table}${bars}`;
+  $('cmpOut').querySelector('.summary').textContent = summary;
+}
+function renderTests() {
+  ui.testsDone = true;
+  const tests = runTests(), ok = tests.filter(t => t.pass).length;
+  $('testSum').innerHTML = `نجح <span class="${ok === tests.length ? 'pass' : 'fail'}">${num(ok)} من ${num(tests.length)}</span> اختبارات`;
+  $('testBody').innerHTML = tests.map((t, i) => `<tr><td>${i + 1}</td><td><b>${t.name}</b></td><td></td><td></td><td></td><td class="${t.pass ? 'pass' : 'fail'}">${t.pass ? 'ناجح' : 'فاشل'}</td></tr>`).join('');
+  $('testBody').querySelectorAll('tr').forEach((tr, i) => { tr.cells[2].textContent = tests[i].input; tr.cells[3].textContent = tests[i].expected; tr.cells[4].textContent = tests[i].actual; });
+}
+
+// قسم المفاهيم: كل مفهوم مع موضع ظهوره في المحاكاة
+const CONCEPTS = [
+  ['المهام Tasks', 'وحدة عمل لها وقت وصول وزمن تنفيذ C وأولوية وموعد نهائي D وحالة.', 'كل طلب نقل أو فحص أو صيانة هو مهمة تظهر في جدول المهام.'],
+  ['الجدولة Scheduling', 'تحديد أي مهمة تُنفذ وعلى أي مورد ومتى، وفق سياسة محددة.', 'في كل ثانية يرتّب المُجدول المهام المنتظرة ويسندها للروبوتات الفارغة.'],
+  ['الأولويات Priorities', 'رقم يعبّر عن أهمية المهمة؛ هنا 0 أعلى أولوية و5 أدناها.', 'الإيقاف الطارئ 0، الطلب العاجل 1، النقل وإعادة التخزين 3، الفحص 4، الصيانة 5. في خوارزمية Priority تُرفع أولوية المهمة المنتظرة عند اقتراب موعدها (Aging).'],
+  ['المواعيد النهائية Deadlines', 'الوقت الذي يجب أن تنتهي المهمة قبله. الصارم Hard: تجاوزه فشل فتُلغى المهمة. المرن Soft: تجاوزه يقلل الجودة لكن المهمة تُكمل.', 'الطلب العاجل والإيقاف الطارئ صارمان؛ النقل العادي وإعادة التخزين والفحص والصيانة مرنة.'],
+  ['زمن الاستجابة Response Time', 'R = وقت الانتهاء − وقت الوصول.', 'عمود «الاستجابة» ومتوسطه في البطاقات والمقارنة.'],
+  ['زمن الانتظار Waiting Time', 'W = R − C، أي الوقت الذي قضته المهمة دون تنفيذ (يشمل كلفة الإيقاف المؤقت).', 'عمود «الانتظار» ومتوسطه.'],
+  ['المهام الدورية Periodic', 'تتكرر كل فترة T، وموعدها النهائي عادة نهاية الفترة (D = T).', 'فحص المخزون يُطلق تلقائياً كل 20–30 ثانية حسب السيناريو.'],
+  ['المهام غير الدورية Aperiodic', 'تصل في أوقات غير معروفة مسبقاً.', 'طلبات النقل وإعادة التخزين ومهمة الصيانة بعد الإصلاح.'],
+  ['المهام الطارئة Sporadic', 'غير دورية لكن مهمة جداً وغالباً بموعد صارم قصير.', 'الإيقاف الطارئ والطلب العاجل؛ يوضح السجل هل ستوقف مهمة جارية أم تنتظر.'],
+  ['استخدام المورد Utilization', 'U = زمن انشغال الروبوتات ÷ الزمن المتاح لها. لمهام دورية على معالج واحد: U = Σ(Cᵢ/Tᵢ).', 'بطاقة «نسبة استخدام النظام» وخط الاستخدام في المخطط.'],
+  ['فقدان الموعد Deadline Miss', 'انتهاء الموعد النهائي قبل اكتمال المهمة.', 'يظهر في السجل والجدول، ويتحول لون الروبوت إلى الأحمر.'],
+  ['قابلية الجدولة Schedulability', 'هل يمكن تنفيذ كل المهام ضمن مواعيدها؟ على معالج واحد: EDF قابل للجدولة إذا U ≤ 1، وRate Monotonic مضمون إذا U ≤ n(2^(1/n) − 1).', 'لأن لدينا عدة روبوتات نعرض مؤشراً تقريبياً: كثافة الطلب = Σ(المتبقي ÷ الزمن حتى الموعد) ÷ عدد الروبوتات.'],
+  ['الحمل الزائد Overload', 'الطلب أكبر من قدرة النظام فلا يمكن تجنب فقدان بعض المواعيد.', 'السيناريو 2؛ ويظهر مؤشر الحمل فوق 100% باللون الأحمر.'],
+  ['الإيقاف المؤقت Preemption', 'إيقاف مهمة جارية لصالح أهم منها ثم استئنافها لاحقاً من حيث توقفت.', 'مطبّق في EDF وPriority عند تفعيل الخيار، بكلفة تبديل ثانية واحدة.'],
+  ['الجدولة التعاونية Cooperative', 'المهمة تحتفظ بالمورد حتى تنتهي ولا تُقاطع.', 'FCFS دائماً تعاونية، وكذلك EDF وPriority عند إلغاء Preemption.'],
+  ['خوارزمية FCFS', 'تخدم المهام حسب ترتيب الوصول. بسيطة وعادلة لكنها تتجاهل المواعيد.', 'الطلب العاجل قد ينتظر خلف مهام عادية طويلة فيفقد موعده.'],
+  ['خوارزمية EDF', 'تخدم دائماً المهمة ذات الموعد النهائي المطلق الأقرب. مثالية على معالج واحد ما دام U ≤ 1، لكنها في الحمل الزائد الشديد (U > 1 لفترة طويلة) قد تعاني «تأثير الدومينو» فتتأخر مهام كثيرة متتالية.', 'تقلل المواعيد المفقودة بوضوح في السيناريو 2. جرّب إضافة مهام كثيرة جداً لترى تأثير الدومينو.'],
+  ['خوارزمية Priority', 'تخدم الأعلى أولوية ثابتة أولاً. مشابهة لما تفعله أنظمة RTOS مثل FreeRTOS.', 'تحمي المهام الطارئة جيداً، لكن المهام منخفضة الأولوية قد تنتظر طويلاً لولا رفع الأولوية.']
+];
+
+/* =====================================================================
+   حلقة التشغيل الرئيسية: requestAnimationFrame لا تجمّد الواجهة
+   ===================================================================== */
+function frame(ts) {
+  const dt = Math.min(0.25, ui.lastTs ? (ts - ui.lastTs) / 1000 : 0);
+  ui.lastTs = ts;
+  const c = ui.ctrl;
+  if (c.advance(dt, ui.speed)) markDirty();
+  if (c.running && c.sim.complete) {
+    c.pause();
+    c.sim._log('info', 'انتهى السيناريو: نُفذت كل المهام. يمكنك إضافة مهام جديدة أو إعادة التشغيل أو مقارنة الخوارزميات.');
+    markDirty();
+  }
+  animateRobots(dt);
+  drawWarehouse(ts);
+  if (ui.dirty && ts - ui.lastUi > 120) { ui.lastUi = ts; ui.dirty = false; updateUI(); }
+  requestAnimationFrame(frame);
+}
+
+// التهيئة
+$('conceptsBox').innerHTML = CONCEPTS.map(() => `<div class="card"><h3></h3><p></p><p class="in-sim"></p></div>`).join('');
+$('conceptsBox').querySelectorAll('.card').forEach((el, i) => {
+  el.querySelector('h3').textContent = CONCEPTS[i][0];
+  el.querySelector('p').textContent = CONCEPTS[i][1];
+  el.querySelector('.in-sim').textContent = 'في المحاكاة: ' + CONCEPTS[i][2];
+});
+$('ganttKey').innerHTML = Object.values(TASK_TYPES).map(T => `<span><i style="background:${T.color}"></i>${T.label}</span>`).join('') + '<span><i style="background:var(--bad);opacity:.5"></i>عطل</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>فارغ</span>';
+bindEvents();
+buildController();
+window.addEventListener('resize', markDirty);
+requestAnimationFrame(frame);
+// إتاحة المحرك من وحدة التحكم في المتصفح لمن يريد التجربة
+window.WarehouseSim = { Simulation, SimController, runComparison, runTests, computeStats };
+}
+</script>
+</body>
+</html>

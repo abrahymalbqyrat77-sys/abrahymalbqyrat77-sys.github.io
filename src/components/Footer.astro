@@ -1,0 +1,55 @@
+---
+import { getCopy, type Lang } from '../i18n';
+import { links, profile } from '../config';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getCopy(lang);
+const elsewhere = [
+  [t.footer.linkedin, links.linkedin],
+  [t.footer.github, links.github],
+  [t.footer.instagram, links.instagram],
+  [t.footer.facebook, links.facebook],
+];
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="wrap row">
+    <nav aria-label={t.footer.elsewhere}>
+      {elsewhere.map(([label, href]) => <a href={href} rel="me noopener">{label}</a>)}
+    </nav>
+    <p>© {year} {lang === 'ar' ? profile.nameAr : profile.nameEn}. {t.footer.note}</p>
+    <a href="#main">{t.footer.top}</a>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--footer);
+    color: #cfdae6;
+    font-size: 0.9375rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    padding-block: 1.25rem 2rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    width: 100%;
+  }
+  p {
+    margin: 0;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+  }
+</style>

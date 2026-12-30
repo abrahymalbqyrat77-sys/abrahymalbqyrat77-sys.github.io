@@ -1,0 +1,278 @@
+---
+import { getCopy, page, asset, type Lang } from '../i18n';
+import { links, profile } from '../config';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getCopy(lang);
+const r = t.resume;
+const a = t.about;
+const pdf = asset(`resume/Ibrahim-Al-Buqairat-${lang === 'ar' ? 'AR' : 'EN'}.pdf`);
+const site = Astro.site!.host + page(lang).replace(/\/$/, '');
+---
+
+<div class="wrap tools">
+  <a class="button" href={pdf} download>{r.download}</a>
+</div>
+
+<article class="sheet">
+  <header>
+    <h1>{lang === 'ar' ? profile.nameAr : profile.nameEn}</h1>
+    <p class="role">{r.role}</p>
+    <ul class="reach">
+      <li><a href={`tel:+${profile.phoneDigits}`}><bdi dir="ltr">{profile.phoneIntl}</bdi></a></li>
+      <li><a href={links.linkedin}>LinkedIn</a></li>
+      <li><a href={links.github}><bdi dir="ltr">{links.github.replace('https://', '')}</bdi></a></li>
+      <li class="print-only"><bdi dir="ltr">{site}</bdi></li>
+    </ul>
+  </header>
+
+  <p class="summary">{r.summary}</p>
+
+  <section>
+    <h2>{r.projects}</h2>
+    <div>
+      <h3>{t.work.menuflow.name}</h3>
+      <p class="meta">
+        {t.work.menuflow.stack}
+        <a href={links.menuflow}><bdi dir="ltr">{links.menuflow.replace(/https:\/\/|\/$/g, '')}</bdi></a>
+      </p>
+      <ul>{r.menuflowPoints.map((point) => <li>{point}</li>)}</ul>
+
+      <h3>{t.work.hospital.name}</h3>
+      <p class="meta">{t.work.hospital.stack}</p>
+      <ul>{r.hospitalPoints.map((point) => <li>{point}</li>)}</ul>
+
+      <h3>{t.nav.university}</h3>
+      <p>{r.universityPoint}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>{r.skills}</h2>
+    <dl>
+      <div><dt>{r.skillsMain}</dt><dd>{r.skillsMainList}</dd></div>
+      <div><dt>{r.skillsAlso}</dt><dd>{r.skillsAlsoList}</dd></div>
+      <div><dt>{r.skillsUniversity}</dt><dd>{r.skillsUniversityList}</dd></div>
+      <div><dt>{r.skillsTools}</dt><dd>{t.skills.tools}</dd></div>
+    </dl>
+  </section>
+
+  {
+    [a.experience, a.education, a.training, a.languages].map((group) => (
+      <section class:list={[{ short: group.items.every((item) => !item.detail) }]}>
+        <h2>{group.title}</h2>
+        <div>
+          {group.items.map((item) => (
+            <p class="entry">
+              <strong>{item.name}</strong>
+              <span>{item.place}</span>
+              {item.detail && <span class="detail">{item.detail}</span>}
+            </p>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</article>
+
+<style>
+  .tools {
+    max-width: 60rem;
+    padding-block: 1.5rem;
+  }
+  .sheet {
+    width: min(100% - 2.5rem, 60rem);
+    margin: 0 auto var(--section);
+    font-size: 1rem;
+  }
+  h1 {
+    font-size: var(--step-3);
+  }
+  .role {
+    margin-block-start: 0.25rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .reach {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reach a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+  .summary {
+    max-width: 75ch;
+    margin-block-start: 1.5rem;
+  }
+  section {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.5rem 2rem;
+    margin-block-start: 2rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 2px solid var(--accent);
+  }
+  h2 {
+    font-size: var(--step-1);
+  }
+  h3 {
+    font-size: 1.0625rem;
+  }
+  * + h3 {
+    margin-block-start: 1.5rem;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    color: var(--ink-2);
+  }
+  section ul {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.125rem;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div + div,
+  .entry + .entry {
+    margin-block-start: 0.875rem;
+  }
+  dt,
+  strong {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+  }
+  .entry span {
+    display: block;
+    color: var(--ink-2);
+  }
+  .entry strong {
+    display: block;
+  }
+  .print-only {
+    display: none;
+  }
+  @media (max-width: 46rem) {
+    section {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* One A4 page. The PDF files are printed from this page: npm run resume */
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+  @media print {
+    :global(.header),
+    :global(footer),
+    :global(.skip),
+    .tools {
+      display: none !important;
+    }
+    :global(:root) {
+      --ground: #fff;
+      --ink: #1a2a3d;
+      --ink-2: #46566a;
+      --accent: #1f4a75;
+    }
+    .sheet {
+      width: 100%;
+      margin: 0;
+      font-size: 8.9pt;
+      font-variant-ligatures: no-common-ligatures;
+      line-height: 1.45;
+    }
+    /* Applicant tracking systems read the text inside the PDF. Readex Pro draws Arabic dots as
+       separate shapes, which breaks that text, so the Arabic PDF uses a system font. */
+    .sheet:lang(ar) {
+      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+      font-size: 9.4pt;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    h1 {
+      font-size: 21pt;
+    }
+    .role {
+      font-size: 11.5pt;
+    }
+    .reach {
+      gap: 0 5mm;
+      margin-block-start: 2mm;
+    }
+    .reach a {
+      min-height: 0;
+    }
+    .print-only {
+      display: list-item;
+    }
+    .summary {
+      max-width: none;
+      margin-block-start: 3mm;
+    }
+    section {
+      grid-template-columns: 30mm minmax(0, 1fr);
+      gap: 0 6mm;
+      margin-block-start: 2.6mm;
+      padding-block-start: 2.2mm;
+      border-width: 1.5pt;
+      break-inside: avoid;
+    }
+    h2 {
+      font-size: 11pt;
+    }
+    h3 {
+      font-size: 9.6pt;
+    }
+    * + h3 {
+      margin-block-start: 2.5mm;
+    }
+    section ul {
+      margin-block-start: 0.5mm;
+    }
+    dl div {
+      display: grid;
+      grid-template-columns: 27mm minmax(0, 1fr);
+    }
+    dl div + div {
+      margin-block-start: 0.4mm;
+    }
+    .entry + .entry {
+      margin-block-start: 1.2mm;
+    }
+    /* Languages have no details, so they share one line. */
+    .short > div {
+      display: flex;
+      gap: 0 10mm;
+    }
+    .short .entry + .entry {
+      margin-block-start: 0;
+    }
+    .entry strong,
+    .entry span {
+      display: inline;
+    }
+    .entry span::before {
+      content: ', ';
+    }
+    .entry:lang(ar) span::before {
+      content: '، ';
+    }
+    .entry .detail {
+      display: block;
+    }
+    .entry .detail::before {
+      content: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,406 @@
+export const en = {
+  meta: {
+    title: 'Ibrahim Al-Buqairat, full-stack developer (Laravel and Flutter)',
+    description:
+      'Fifth-year Informatics Engineering student and full-stack developer with a growing interest in cybersecurity. Web and mobile systems with Laravel, Flutter, React and TypeScript.',
+    menuflowTitle: 'MenuFlow case study, Ibrahim Al-Buqairat',
+    menuflowDescription:
+      'A live digital menu platform for restaurants and cafés in Syria: one permanent QR code, ordering, and subscriptions that suit local payment.',
+    hospitalTitle: 'Smart hospital system case study, Ibrahim Al-Buqairat',
+    hospitalDescription:
+      'A Laravel API and Flutter app that connect doctors, lab, radiology and pharmacy around one patient visit, with 14 staff roles.',
+    resumeTitle: 'Résumé, Ibrahim Al-Buqairat',
+    resumeDescription: 'Résumé of Ibrahim Al-Buqairat, full-stack developer working with Laravel and Flutter.',
+    notFoundTitle: 'Page not found, Ibrahim Al-Buqairat',
+  },
+  nav: {
+    label: 'Main',
+    work: 'Work',
+    university: 'University',
+    skills: 'Skills',
+    about: 'About',
+    contact: 'Contact',
+    skip: 'Skip to content',
+    themeToDark: 'Switch to dark theme',
+    themeToLight: 'Switch to light theme',
+    switchLang: 'العربية',
+    switchLangHint: 'اقرأ هذه الصفحة بالعربية',
+    home: 'Home page',
+  },
+  hero: {
+    title: 'Full\u2060-\u2060stack developer with a growing interest in cybersecurity.',
+    lead: 'I’m Ibrahim Al-Buqairat, a fifth-year Informatics Engineering student. I build web and mobile systems with Laravel and Flutter, and I plan early for who may reach which data.',
+    work: 'See my work',
+    resume: 'View résumé',
+    open: 'Open to training and job opportunities in software development, and to working with local and international tech teams, including remotely.',
+    portraitAlt: 'Ibrahim Al-Buqairat in a dark suit and white shirt',
+  },
+  work: {
+    title: 'Two products I can walk you through',
+    caseStudy: 'Read the case study',
+    live: 'Open the live site',
+    stack: 'Built with',
+    status: 'Status',
+    role: 'My part',
+    menuflow: {
+      name: 'MenuFlow',
+      summary:
+        'Digital menus for restaurants, cafés and sweet shops in Syria. The owner builds a menu from a phone, prints one QR code that never changes, and receives orders from the table.',
+      role: 'My idea. I set the requirements, features and user journeys, and led the product through development, testing and release.',
+      status: 'Live online, preparing for launch',
+      stack: 'React, TypeScript, Supabase (PostgreSQL), Tailwind CSS',
+      altLanding: 'MenuFlow home page in Arabic with a phone showing a restaurant menu',
+      altMenu: 'The sample restaurant menu on a phone',
+    },
+    hospital: {
+      name: 'Smart hospital system',
+      summary:
+        'One patient visit connects the doctor, the lab, radiology and the pharmacy. I designed it around what I learned about daily work at Daraa National Hospital, where most orders still move on paper.',
+      role: 'Individual university project. I studied the workflow, designed the roles and data model, and carried the API and app through to a tested prototype.',
+      status: 'Working university prototype, tested with sample data. Not an official hospital system and not in use there',
+      stack: 'Laravel 12, Sanctum, MySQL, Flutter',
+      altVisit: 'A patient visit with its lab, imaging and prescription orders',
+      altDoctor: 'The doctor’s dashboard',
+      altOrder: 'The form a doctor uses to order lab tests, imaging and medicine',
+    },
+  },
+  access: {
+    title: 'Choose a role to see what the server lets them open',
+    intro:
+      'These are recorded responses from the project’s own API. A test account for each of the 14 roles signed in and requested ten resources. The rule lives on the server, so hiding a button in the app is never the only protection.',
+    legend: 'Staff role',
+    allowed: 'Allowed',
+    blocked: 'Blocked',
+    summary: '{n} of 10 open',
+    roles: {
+      admin: 'Hospital director',
+      deputy_director: 'Deputy director',
+      specialist_doctor: 'Specialist doctor',
+      resident_doctor: 'Resident doctor',
+      head_nurse: 'Head nurse',
+      nurse: 'Nurse',
+      pharmacist: 'Pharmacist',
+      lab_technician: 'Lab technician',
+      radiologist: 'Radiology technician',
+      receptionist: 'Receptionist',
+      accountant: 'Accountant',
+      coordinator: 'Coordinator',
+      maintenance: 'Maintenance',
+      military_clinic: 'Military clinic',
+    } as Record<string, string>,
+    resources: {
+      patients: 'Patients',
+      'patient-encounters': 'Visits',
+      beds: 'Beds',
+      'lab-tests': 'Lab tests',
+      'imaging-requests': 'Imaging requests',
+      prescriptions: 'Prescriptions',
+      medicines: 'Medicine stock',
+      invoices: 'Invoices',
+      'coordination-requests': 'Transfer requests',
+      'reports/summary': 'Hospital reports',
+    } as Record<string, string>,
+  },
+  university: {
+    title: 'Five university projects, five different fields',
+    intro: 'I did each of these projects individually, from real-time scheduling and networks to encryption and 3D graphics.',
+    try: 'Run it in your browser',
+    tryNote: 'The interface is in Arabic.',
+    items: {
+      warehouse: {
+        title: 'Real-time warehouse simulator',
+        body: 'Robots share out tasks under three scheduling algorithms (FCFS, EDF and priority) while deadlines pass, urgent jobs interrupt and robots break down. All 10 built-in tests pass.',
+        stack: 'JavaScript, no libraries',
+        alt: 'Warehouse map with shelves, loading docks and four robots',
+      },
+      network: {
+        title: 'Enterprise network for five departments',
+        body: 'A headquarters and four branches on 5 routers and 6 switches, configured twice: first with static routes, then with OSPF. Addresses are divided by department size (VLSM). The full version adds central DHCP, IP phones on their own VLAN, locked switch ports in Finance and a bundled link in Sales.',
+        stack: 'Cisco Packet Tracer',
+        alt: 'Network map: the R-Core router at headquarters links to four branch routers, each with its own department and address range',
+        core: 'IT, headquarters',
+        branches: ['Administration', 'Finance', 'Human resources', 'Sales'],
+        extras: ['Data and voice', 'Port security', 'Data', 'Data, voice, EtherChannel'],
+      },
+      library: {
+        title: 'Distributed library',
+        body: 'Several clients search, borrow and return books on one server. All 20 tests pass, including 20 clients racing for the same book with exactly one winner.',
+        stack: 'Java RMI',
+      },
+      house: {
+        title: '3D house',
+        body: 'A model you can rotate, zoom, light and repaint, with preset camera angles.',
+        stack: 'JavaFX 3D',
+        alt: 'A 3D house with a red roof, garden and white fence',
+      },
+      encryption: {
+        title: 'Hybrid encryption',
+        body: 'AES-256 encrypts the message, then RSA-2048 protects the key, so each method covers the other’s weak point.',
+        stack: 'Python',
+      },
+    },
+  },
+  skills: {
+    title: 'What I work with, and where I used it',
+    groups: [
+      {
+        title: 'Laravel',
+        level: 'Main focus',
+        body: 'REST APIs, token sign-in with Sanctum, role rules in middleware, request validation, migrations and database transactions.',
+        where: 'Smart hospital system',
+      },
+      {
+        title: 'Flutter',
+        level: 'Main focus',
+        body: 'Arabic right-to-left screens, a separate dashboard for each role, API integration with Dio, state management with Provider, routing with go_router, and charts.',
+        where: 'Smart hospital system, practice apps',
+      },
+      {
+        title: 'React and TypeScript',
+        level: 'Also use',
+        body: 'Single-page apps with Vite and Tailwind CSS, image compression in the browser, and automated tests with Vitest. I also build pages with plain HTML, CSS, JavaScript and Bootstrap.',
+        where: 'MenuFlow',
+      },
+      {
+        title: 'Databases',
+        level: 'Also use',
+        body: 'MySQL design for a system with many linked departments. PostgreSQL with row-level security, so each shop reads only its own data.',
+        where: 'Both main projects',
+      },
+      {
+        title: 'Cybersecurity',
+        level: 'Growing interest, still learning',
+        body: 'Role checks on the server for 14 roles, tests that try to read another shop’s data, AES-256 with RSA-2048, and port security on a Cisco switch.',
+        where: 'Both main projects, hybrid encryption, enterprise network',
+      },
+    ],
+    toolsTitle: 'Everyday tools',
+    tools: 'Git, GitHub, Postman, VS Code, Android Studio, Figma, Microsoft Excel and Word',
+    foundationsTitle: 'From university',
+    foundations: 'Java, C++, Python, PHP, networking with Cisco Packet Tracer, software engineering, information security basics, real-time and distributed systems',
+  },
+  about: {
+    title: 'About me',
+    body: [
+      'I’m a fifth-year Informatics Engineering student at Al-Jazeera Private University and a full-stack developer at the start of my career. I build systems with Laravel and Flutter, from the data model to the screens people use.',
+      'The field that interests me most is cybersecurity. My projects already raise its questions: which role may open a record, how one shop’s data stays hidden from another, and how a message stays private. I’m learning it through coursework and by applying it in the systems I work on.',
+      'I also spent three admission seasons helping school leavers and their families through an official system. It taught me to understand people and their steps before deciding what to build.',
+    ],
+    education: {
+      title: 'Education',
+      items: [
+        {
+          name: 'B.Sc. in Informatics Engineering, in progress',
+          place: 'Al-Jazeera Private University, Syria',
+          detail: 'Fifth year, academic year 2026–2027',
+        },
+      ],
+    },
+    training: {
+      title: 'Training',
+      items: [
+        {
+          name: 'Flutter and Laravel development',
+          place: 'Practical training at Manarat',
+          detail: 'Also covered MySQL. I built practice apps, including a small store with product pages and a cart',
+        },
+      ],
+    },
+    experience: {
+      title: 'Experience and activities',
+      items: [
+        {
+          name: 'University admissions assistant',
+          place: 'Seasonal, three consecutive years',
+          detail: 'Helped secondary-school graduates enter their details and course choices in the official admission system, corrected entry errors, and explained each step to students and families during busy registration periods',
+        },
+        {
+          name: 'Technical support for students',
+          place: 'Volunteer',
+          detail: 'Helped students from several specialisations with the technical side and presentation of their graduation projects',
+        },
+        {
+          name: 'University events',
+          place: 'Volunteer',
+          detail: 'Took part in organising activities and coordinating the team',
+        },
+      ],
+    },
+    languages: {
+      title: 'Languages',
+      items: [
+        { name: 'Arabic', place: 'Native', detail: '' },
+        { name: 'English', place: 'Working proficiency', detail: '' },
+      ],
+    },
+  },
+  contact: {
+    title: 'Have an opportunity or a project in mind?',
+    body: 'Call or message me in Arabic or English.',
+    call: 'Call me',
+    copy: 'Copy number',
+    copied: 'Phone number copied',
+    copyFailed: 'Copying is blocked. Select the number above instead.',
+    whatsapp: 'Message me on WhatsApp',
+  },
+  footer: {
+    note: 'Designed and built with Astro. Available in English and Arabic.',
+    elsewhere: 'Find me on',
+    github: 'GitHub',
+    linkedin: 'LinkedIn',
+    instagram: 'Instagram',
+    facebook: 'Facebook',
+    top: 'Back to top',
+  },
+  caseStudy: {
+    back: 'All work',
+    next: 'Next project',
+    checked: 'Checked and working',
+    unchecked: 'Not finished or not verified yet',
+    menuflow: {
+      title: 'MenuFlow',
+      notice: '',
+      lead: 'A menu platform for shops that change prices often and can’t reprint every time.',
+      sections: [
+        {
+          title: 'The problem',
+          body: [
+            'Prices in Syria change often. A printed menu goes out of date quickly, and most online menu tools assume card payment and an English interface.',
+            'I wanted something a shop owner could set up alone, from a phone, in Arabic, and pay for in a way that already works here.',
+          ],
+        },
+        {
+          title: 'Decisions I made',
+          body: [
+            'The QR code is permanent. Owners print it once, so the address behind it can never change, even if the shop changes its name or design.',
+            'Payment is local. The owner transfers through Sham Cash and uploads proof, and an administrator reviews it before the subscription starts.',
+            'Nothing is deleted when a subscription ends. The public menu is hidden, and everything returns after renewal.',
+            'Guests need no account and no app. They scan, choose, and send the order.',
+          ],
+        },
+        {
+          title: 'How it is built',
+          body: [
+            'The interface is a React and TypeScript app. There is no separate backend server: the sensitive rules live inside PostgreSQL, where row-level security decides which rows each account can read or change.',
+            'Guests often open a menu on a slow connection, so public pages leave out the dashboard’s database library. That cut the first script from 580 KB to 358 KB.',
+          ],
+        },
+        {
+          title: 'My part',
+          body: [
+            'The idea, the business direction, the requirements and the user journeys are mine. I made the technical and product decisions above, reviewed the results, tested the flows and decided what shipped.',
+          ],
+        },
+      ],
+      checked: [
+        'All 71 automated tests pass. 40 of them test the database rules, for example by trying to read another shop’s data',
+        'The production build completes with no type errors',
+        'The live site and all four menu templates open correctly',
+        'Sign-up, menu editing, image upload and payment approval were tested on the real database',
+      ],
+      unchecked: [
+        'Reading a paper menu from a photo with AI is built and tested with sample responses, not with real menus',
+        'Safari and Firefox still need a full test',
+        'Installing it as an app still has to be confirmed on real phones',
+      ],
+      galleryTitle: 'Four templates, one menu system',
+      galleryNote: 'Demo menus from the live site. The shops and prices are samples.',
+      gallery: ['Restaurant', 'Café', 'Sweets', 'Juice bar'],
+      galleryAlt: [
+        'Red menu with a wide banner and grilled dishes in two columns',
+        'Cream menu listing hot drinks with a small picture beside each one',
+        'Pink menu with one large card for each dessert',
+        'Green menu with round fruit pictures',
+      ],
+    },
+    hospital: {
+      title: 'Smart hospital system',
+      notice: 'This is a university project that studies how Daraa National Hospital works. It is not an official hospital product, and nothing here implies that the hospital has approved, sponsored or adopted it.',
+      lead: 'One record for the whole visit, from the doctor’s order to the pharmacy counter.',
+      sections: [
+        {
+          title: 'The problem',
+          body: [
+            'Work at Daraa National Hospital relies mainly on paper. An order is hard to follow once it leaves the doctor, patient data is spread across departments, and fracture cases are difficult to track over several weeks.',
+            'I visited the hospital and asked people who work there, including a doctor who answered my questions throughout, then designed the system around what I learned.',
+          ],
+        },
+        {
+          title: 'Decisions I made',
+          body: [
+            'The visit is the centre. Lab tests, imaging and prescriptions all belong to a visit, so anyone on the case sees the same story in the same order.',
+            'The server decides who can do what. The app receives only the data that a role is allowed to see.',
+            'Every step leaves a trace. The log records who changed an order, when, and why it was cancelled.',
+            'AI only suggests. The app can ask Gemini for a first reading of an X-ray, and a doctor must review it before it is accepted.',
+          ],
+        },
+        {
+          title: 'How it is built',
+          body: [
+            'A Laravel 12 API with a MySQL database serves a Flutter app for Android and the web, with an Arabic interface. Sanctum handles sign-in, and middleware checks the role on each request.',
+            'The pharmacy can dispense part of a prescription. The server refuses to give out more than was ordered, and closes the prescription when everything has been dispensed.',
+          ],
+        },
+        {
+          title: 'My part',
+          body: [
+            'This is an individual university project. I collected the requirements, designed the workflow, the roles and the data model, and followed the API and the app through development and testing.',
+          ],
+        },
+      ],
+      checked: [
+        '61 API checks pass on a clean database. They cover the lab cycle, service orders and result photos',
+        'All 14 roles receive the right dashboard, and requests without a sign-in are refused',
+        '188 of 189 Flutter tests pass, including layouts from 320 to 800 pixels wide and larger text sizes',
+        'The app and API were run together from a fresh install to take the screenshots on this page',
+      ],
+      unchecked: [
+        'It has not been deployed in the hospital or used with real patients',
+        'An older set of Laravel tests needs updating to match the current API',
+        'X-ray reading depends on an outside service and is not a medical diagnosis',
+        'The maintenance and military clinic roles are planned but have few screens so far',
+      ],
+      galleryTitle: 'The same visit, seen by different people',
+      galleryNote: 'Screens from a local copy. The patients are invented, and the official emblem has been removed from the pictures.',
+      gallery: ['The patient’s visit', 'Ordering services', 'Doctor’s dashboard', 'Pharmacist’s dashboard'],
+      galleryAlt: [
+        'A list of lab, imaging and prescription orders, each with its status and urgency',
+        'A form with common lab tests to tap, and sections for imaging and medicine',
+        'Counts of open imaging requests, waiting prescriptions and active visits',
+        'Counts of new and urgent prescriptions, and of medicine that is running low',
+      ],
+    },
+  },
+  resume: {
+    title: 'Résumé',
+    download: 'Download PDF',
+    role: 'Full-stack developer, Laravel and Flutter',
+    summary:
+      'Fifth-year Informatics Engineering student at the start of my career. I build web and mobile products with Laravel and Flutter, and also work with React and TypeScript. I’m strongest at turning a real workflow into clear requirements and carrying it through to a tested product. I have a growing interest in cybersecurity. Open to training and job opportunities in software development, and to working with local and international tech teams, including remotely.',
+    projects: 'Projects',
+    skills: 'Skills',
+    menuflowPoints: [
+      'Defined the idea, requirements, features and user journeys, and led development, testing and release',
+      'Permanent QR codes, table ordering, four menu templates, and subscriptions with manual payment review',
+      'All 71 automated tests pass, including checks that keep each shop’s data separate',
+    ],
+    hospitalPoints: [
+      'Individual university project based on the workflow at Daraa National Hospital: a Laravel 12 REST API and an Arabic Flutter app for Android and web',
+      '14 staff roles enforced on the server, with a full log for lab, imaging and prescription orders',
+      '61 API checks and 188 of 189 Flutter tests pass. Working prototype, not an official hospital system and not in use there',
+    ],
+    universityPoint: 'All individual work: enterprise network with VLSM, OSPF and port security (Cisco Packet Tracer), real-time warehouse simulator (JavaScript), distributed library (Java RMI), 3D house (JavaFX), hybrid encryption (Python)',
+    skillsMain: 'Main focus',
+    skillsMainList: 'Laravel, PHP, REST APIs, Sanctum, MySQL, Flutter, Dart',
+    skillsAlso: 'Also use',
+    skillsAlsoList: 'React, TypeScript, JavaScript, PostgreSQL, Supabase, Tailwind CSS, HTML, CSS, Bootstrap',
+    skillsUniversity: 'From university',
+    skillsUniversityList: 'Java, C++, Python, networking, software engineering, information security basics',
+    skillsTools: 'Tools',
+  },
+  notFound: {
+    title: 'This page doesn’t exist',
+    body: 'The link may be old or mistyped.',
+    action: 'Go to the home page',
+  },
+};

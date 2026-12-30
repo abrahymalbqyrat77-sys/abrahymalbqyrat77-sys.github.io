@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CaseStudy from '../../../components/CaseStudy.astro';
+import restaurant from '../../../assets/work/menuflow-restaurant.png';
+import cafe from '../../../assets/work/menuflow-cafe.png';
+import sweets from '../../../assets/work/menuflow-sweets.png';
+import juice from '../../../assets/work/menuflow-juice.png';
+import { getCopy, langPaths, type Lang } from '../../../i18n';
+import { links } from '../../../config';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { meta } = getCopy(lang);
+---
+
+<Base lang={lang} title={meta.menuflowTitle} description={meta.menuflowDescription} path="work/menuflow/">
+  <CaseStudy lang={lang} project="menuflow" shots={[restaurant, cafe, sweets, juice]} live={links.menuflow} />
+</Base>

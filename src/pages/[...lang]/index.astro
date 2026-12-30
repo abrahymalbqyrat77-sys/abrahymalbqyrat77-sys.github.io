@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Work from '../../components/Work.astro';
+import Access from '../../components/Access.astro';
+import University from '../../components/University.astro';
+import Skills from '../../components/Skills.astro';
+import About from '../../components/About.astro';
+import Contact from '../../components/Contact.astro';
+import { getCopy, langPaths, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { meta } = getCopy(lang);
+---
+
+<Base lang={lang} title={meta.title} description={meta.description} onHero>
+  <Hero lang={lang} />
+  <Work lang={lang} />
+  <Access lang={lang} />
+  <University lang={lang} />
+  <Skills lang={lang} />
+  <About lang={lang} />
+  <Contact lang={lang} />
+</Base>

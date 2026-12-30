@@ -1,0 +1,91 @@
+---
+import { getCopy, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const t = getCopy(lang).about;
+const groups = [t.education, t.training, t.experience, t.languages];
+---
+
+<section class="section about" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="opening">
+      <h2 id="about-title">{t.title}</h2>
+      <div class="body">{t.body.map((text) => <p>{text}</p>)}</div>
+    </div>
+    <div class="facts">
+      {
+        groups.map((group) => (
+          <div>
+            <h3>{group.title}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  <p class="what">{item.name}</p>
+                  <p class="place">{item.place}</p>
+                  {item.detail && <p class="detail">{item.detail}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 1rem clamp(1.5rem, 5vw, 5rem);
+  }
+  .body {
+    max-width: 64ch;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  }
+  .body p + p {
+    margin-block-start: 1rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 2.5rem clamp(1.5rem, 5vw, 5rem);
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+  /* Experience has the most to say, so it takes the wide column beside the three short groups. */
+  .facts > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  .facts > :not(:nth-child(3)) {
+    grid-column: 1;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    max-width: 64ch;
+    margin-block-start: 1.25rem;
+  }
+  .what {
+    font-weight: 500;
+  }
+  .place,
+  .detail {
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 52rem) {
+    .opening {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      display: block;
+    }
+    .facts > div + div {
+      margin-block-start: 2.5rem;
+    }
+  }
+</style>

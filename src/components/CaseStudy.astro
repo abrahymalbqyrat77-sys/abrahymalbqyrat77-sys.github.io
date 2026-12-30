@@ -1,0 +1,288 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getCopy, page, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  project: 'menuflow' | 'hospital';
+  shots: ImageMetadata[];
+  live?: string;
+}
+const { lang, project, shots, live } = Astro.props;
+const t = getCopy(lang);
+const study = t.caseStudy[project];
+const facts = t.work[project];
+const next = project === 'menuflow' ? 'hospital' : 'menuflow';
+---
+
+<article class={project}>
+  <header class="top">
+    <div class="wrap">
+      <a class="back" href={`${page(lang)}#work`}>{t.caseStudy.back}</a>
+      <h1>{study.title}</h1>
+      <p class="lead">{study.lead}</p>
+      {study.notice && <p class="notice">{study.notice}</p>}
+      <dl>
+        <div>
+          <dt>{t.work.status}</dt>
+          <dd>{facts.status}</dd>
+        </div>
+        <div>
+          <dt>{t.work.stack}</dt>
+          <dd>{facts.stack}</dd>
+        </div>
+      </dl>
+      {
+        live && (
+          <a class="button light" href={live} rel="noopener">
+            {t.work.live}
+          </a>
+        )
+      }
+    </div>
+  </header>
+
+  <section class="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <h2 id="gallery-title">{study.galleryTitle}</h2>
+      <p class="intro">{study.galleryNote}</p>
+      <ul>
+        {
+          shots.map((src, i) => (
+            <li>
+              <div class="phone">
+                <Picture src={src} alt={study.galleryAlt[i]} formats={['avif', 'webp']} widths={[260, 390, 560]} sizes="(max-width: 46rem) 44vw, 17rem" />
+              </div>
+              <p>{study.gallery[i]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap story">
+    {
+      study.sections.map((section) => (
+        <section>
+          <h2>{section.title}</h2>
+          <div>
+            {section.body.map((text) => (
+              <p>{text}</p>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <slot />
+
+  <section class="section proof">
+    <div class="wrap grid">
+      {
+        [
+          { title: t.caseStudy.checked, items: study.checked, yes: true },
+          { title: t.caseStudy.unchecked, items: study.unchecked, yes: false },
+        ].map((list) => (
+          <div class:list={[{ yes: list.yes }]}>
+            <h2>{list.title}</h2>
+            <ul>
+              {list.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <a class="next" href={page(lang, `work/${next}/`)}>
+    <span class="wrap">
+      <span>{t.caseStudy.next}</span>
+      <strong>{t.work[next].name}</strong>
+    </span>
+  </a>
+</article>
+
+<style>
+  .top {
+    padding-block: clamp(2rem, 4vw, 4rem) clamp(3rem, 6vw, 5.5rem);
+    color: #fff;
+  }
+  .menuflow .top {
+    background: #b83a10;
+  }
+  .hospital .top {
+    background: #0f3b2e;
+  }
+  .top :focus-visible {
+    outline-color: #fff;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  h1 {
+    margin-block-start: 1rem;
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  }
+  .lead {
+    max-width: 40ch;
+    margin-block-start: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .notice {
+    max-width: 62ch;
+    margin-block-start: 1.5rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid #fff;
+  }
+  .lead:lang(ar) {
+    line-height: 1.8;
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 3.5rem;
+    margin: 2rem 0 0;
+  }
+  dl div {
+    max-width: 30rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+  }
+  .light {
+    margin-block-start: 2rem;
+    border-color: #fff;
+    background: #fff;
+    color: #1a2e46;
+  }
+  .gallery {
+    padding-block: clamp(3rem, 6vw, 6rem);
+    background: var(--ground-2);
+  }
+  .gallery h2 {
+    font-size: var(--step-2);
+  }
+  .gallery .intro {
+    margin-block-start: 0.5rem;
+  }
+  .gallery ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gallery li p {
+    margin-block-start: 0.75rem;
+    text-align: center;
+  }
+  .story {
+    padding-block: var(--section);
+  }
+  .story section {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 1rem clamp(1.5rem, 5vw, 5rem);
+  }
+  .story section + section {
+    margin-block-start: clamp(3rem, 5vw, 5rem);
+  }
+  .story h2,
+  .proof h2 {
+    font-size: var(--step-2);
+  }
+  .story p {
+    max-width: 64ch;
+  }
+  .story p + p {
+    margin-block-start: 1rem;
+  }
+  .proof {
+    padding-block-start: 0;
+  }
+  :global([data-access]) ~ .proof {
+    padding-block-start: var(--section);
+  }
+  .proof .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 5vw, 5rem);
+  }
+  .proof ul {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .proof li {
+    position: relative;
+    padding-block: 0.75rem;
+    padding-inline-start: 2rem;
+  }
+  .proof li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 1.35rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--ink-2);
+    border-radius: 50%;
+  }
+  .proof .yes li::before {
+    border-color: var(--ok);
+    background: var(--ok);
+  }
+  .next {
+    display: block;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    background: var(--hero);
+    color: var(--hero-ink);
+    text-decoration: none;
+  }
+  .next .wrap {
+    display: block;
+  }
+  .next strong {
+    display: block;
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .next:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+  }
+  .next:focus-visible {
+    outline-color: var(--hero-focus);
+    outline-offset: -6px;
+  }
+  @media (max-width: 46rem) {
+    .gallery ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gallery .phone {
+      border-width: 4px;
+      border-radius: 1.25rem;
+    }
+    .gallery .phone :global(img) {
+      border-radius: 1rem;
+    }
+    .story section,
+    .proof .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

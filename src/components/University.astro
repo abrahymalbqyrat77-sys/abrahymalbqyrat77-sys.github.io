@@ -1,0 +1,135 @@
+---
+import { Picture } from 'astro:assets';
+import warehouse from '../assets/university/warehouse.png';
+import house from '../assets/university/house.png';
+import NetworkMap from './NetworkMap.astro';
+import { asset, getCopy, type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getCopy(lang).university;
+const { warehouse: w, network: n, library, house: h, encryption } = t.items;
+---
+
+<section class="section uni" id="university" aria-labelledby="uni-title">
+  <div class="wrap">
+    <h2 id="uni-title">{t.title}</h2>
+    <p class="intro">{t.intro}</p>
+
+    <article class="lead">
+      <div class="shot">
+        <Picture src={warehouse} alt={w.alt} formats={['avif', 'webp']} widths={[480, 800, 1340]} sizes="(max-width: 56rem) 92vw, 44rem" />
+      </div>
+      <div class="text">
+        <h3>{w.title}</h3>
+        <p>{w.body}</p>
+        <p class="stack">{w.stack}</p>
+        <p class="try">
+          <a class="button" href={asset('demos/warehouse/index.html')} hreflang="ar">{t.try}</a>
+          <span>{t.tryNote}</span>
+        </p>
+      </div>
+    </article>
+
+    <article class="lead flip">
+      <div class="shot"><NetworkMap lang={lang} /></div>
+      <div class="text">
+        <h3>{n.title}</h3>
+        <p>{n.body}</p>
+        <p class="stack">{n.stack}</p>
+      </div>
+    </article>
+
+    <div class="rest">
+      <article class="house">
+        <div class="shot">
+          <Picture src={house} alt={h.alt} formats={['avif', 'webp']} widths={[360, 600, 908]} sizes="(max-width: 56rem) 92vw, 32rem" />
+        </div>
+        <h3>{h.title}</h3>
+        <p>{h.body}</p>
+        <p class="stack">{h.stack}</p>
+      </article>
+      <div class="pair">
+        {
+          [library, encryption].map((item) => (
+            <article>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+              <p class="stack">{item.stack}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .uni {
+    background: var(--ground);
+  }
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    margin-block-start: 3.5rem;
+  }
+  .flip {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    margin-block-start: clamp(3rem, 6vw, 5rem);
+  }
+  .flip .shot {
+    order: 2;
+  }
+  .shot :global(img) {
+    width: 100%;
+  }
+  h3 + p {
+    margin-block-start: 0.625rem;
+  }
+  .stack {
+    margin-block-start: 0.625rem;
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+  .try {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-block-start: 1.5rem;
+  }
+  .try span {
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+  .rest {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    margin-block-start: clamp(3rem, 6vw, 5rem);
+  }
+  .house h3 {
+    margin-block-start: 1.25rem;
+  }
+  .pair {
+    display: grid;
+    align-content: center;
+    gap: 3rem;
+  }
+  .pair p {
+    max-width: 56ch;
+  }
+  @media (max-width: 56rem) {
+    .lead,
+    .rest {
+      grid-template-columns: 1fr;
+    }
+    .flip .shot {
+      order: 0;
+    }
+    .pair {
+      gap: 2.25rem;
+    }
+  }
+</style>
