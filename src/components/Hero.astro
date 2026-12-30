@@ -52,6 +52,8 @@ const t = getCopy(lang);
     position: relative;
     display: grid;
     overflow: hidden;
+    /* A sideways finger turns the photo. It must not drag the page or go back in history. */
+    touch-action: pan-y pinch-zoom;
     /* Soft light behind him. It separates the dark suit from the dark blue. */
     background: radial-gradient(ellipse min(46rem, 60vw) 32rem at 50% 46%, var(--hero-glow), transparent 72%) var(--hero);
     color: var(--hero-ink);
@@ -151,7 +153,7 @@ const t = getCopy(lang);
     font-weight: 500;
   }
 
-  /* Scrolling pulls the name and the photo apart a little. Touch screens get this, a mouse gets the tilt.
+  /* Scrolling pulls the name and the photo apart a little. Touch screens get this on top of the turn.
      It runs outside the main thread and needs no script. */
   @supports (animation-timeline: scroll()) {
     @media (hover: none) {
@@ -215,7 +217,7 @@ const t = getCopy(lang);
     }
     .bigname {
       top: 7%;
-      font-size: min(26.5vw, var(--photo) * 0.62);
+      font-size: min(25vw, var(--photo) * 0.62);
       transform: translateZ(-6rem);
     }
     .person {
