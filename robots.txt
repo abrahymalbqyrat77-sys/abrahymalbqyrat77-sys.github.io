@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abrahymalbqyrat77-sys.github.io/sitemap-index.xml
