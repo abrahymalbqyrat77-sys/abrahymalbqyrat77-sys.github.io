@@ -8,8 +8,9 @@ interface Props {
   project: 'menuflow' | 'hospital';
   shots: ImageMetadata[];
   live?: string;
+  instagram?: string;
 }
-const { lang, project, shots, live } = Astro.props;
+const { lang, project, shots, live, instagram } = Astro.props;
 const t = getCopy(lang);
 const study = t.caseStudy[project];
 const facts = t.work[project];
@@ -35,9 +36,16 @@ const next = project === 'menuflow' ? 'hospital' : 'menuflow';
       </dl>
       {
         live && (
-          <a class="button light" href={live} rel="noopener">
-            {t.work.live}
-          </a>
+          <p class="visit">
+            <a class="button light" href={live} rel="noopener">
+              {t.work.live}
+            </a>
+            {instagram && (
+              <a class="button ghost" href={instagram} rel="noopener">
+                {t.work.instagram}
+              </a>
+            )}
+          </p>
         )
       }
     </div>
@@ -160,8 +168,18 @@ const next = project === 'menuflow' ? 'hospital' : 'menuflow';
   dd {
     margin: 0;
   }
-  .light {
+  .visit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     margin-block-start: 2rem;
+  }
+  .ghost {
+    border-color: #fff;
+    background: transparent;
+    color: #fff;
+  }
+  .light {
     border-color: #fff;
     background: #fff;
     color: #1a2e46;

@@ -1,7 +1,8 @@
 /**
  * Turns the hero scene a few degrees.
  * With a mouse it follows the pointer. On a touch screen it follows the finger and the tilt of the
- * phone, and it turns once by itself whenever the photo comes into view.
+ * phone, a tap turns it once, and it also turns by itself whenever the photo comes into view.
+ * With "reduce motion" on, nothing moves by itself: only a finger on the photo turns it.
  * Only `transform` changes, and the loop stops as soon as the scene settles.
  */
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -62,6 +63,10 @@ if (hero && scene) {
     targetY = clamp(nextY);
     run();
   };
+  const show = (wait: number) => {
+    showFrom = performance.now() + wait;
+    run();
+  };
   calm.addEventListener('change', () => calm.matches && aim(0, 0));
 
   hero.addEventListener(
@@ -77,17 +82,27 @@ if (hero && scene) {
   if (touch) {
     let visible = false;
     let finger = false;
+    let downX = 0;
+    let downY = 0;
+    let moved = false;
 
     // Touch events keep arriving while the page scrolls, pointer events do not.
     const follow = (event: TouchEvent) => {
-      if (calm.matches) return;
-      finger = true;
       const point = event.touches[0];
+      if (event.type === 'touchstart') {
+        downX = point.clientX;
+        downY = point.clientY;
+        moved = false;
+      }
+      moved ||= Math.abs(point.clientX - downX) + Math.abs(point.clientY - downY) > 10;
+      finger = true;
       aim((point.clientX / innerWidth) * 2 - 1, (point.clientY / innerHeight) * 2 - 1);
     };
-    const release = () => {
+    const release = (event: TouchEvent) => {
       finger = false;
       aim(0, 0);
+      const onControl = (event.target as Element).closest('a, button');
+      if (event.type === 'touchend' && !moved && !onControl) show(0);
     };
     hero.addEventListener('touchstart', follow, { passive: true });
     hero.addEventListener('touchmove', follow, { passive: true });
@@ -99,8 +114,7 @@ if (hero && scene) {
         if (entry.isIntersecting === visible) return;
         visible = entry.isIntersecting;
         if (visible && !calm.matches && !finger) {
-          showFrom = performance.now() + 900;
-          run();
+          show(900);
         } else if (!visible) {
           aim(0, 0);
         }

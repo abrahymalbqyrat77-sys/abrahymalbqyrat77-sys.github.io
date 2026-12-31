@@ -15,4 +15,5 @@ export const links = {
   instagram: 'https://www.instagram.com/lbrahim_bk',
   facebook: 'https://www.facebook.com/share/19raND88dg/',
   menuflow: 'https://menuflow-40p.pages.dev/',
+  menuflowInstagram: 'https://www.instagram.com/menuf.low',
 } as const;

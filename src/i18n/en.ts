@@ -5,7 +5,7 @@ export const en = {
       'Fifth-year Informatics Engineering student and full-stack developer with a growing interest in cybersecurity. Web and mobile systems with Laravel, Flutter, React and TypeScript.',
     menuflowTitle: 'MenuFlow case study, Ibrahim Al-Buqairat',
     menuflowDescription:
-      'A live digital menu platform for restaurants and cafés in Syria: one permanent QR code, ordering, and subscriptions that suit local payment.',
+      'A launched digital menu platform for restaurants and cafés in Syria: one permanent QR code, ordering, and subscriptions that suit local payment.',
     hospitalTitle: 'Smart hospital system case study, Ibrahim Al-Buqairat',
     hospitalDescription:
       'A Laravel API and Flutter app that connect doctors, lab, radiology and pharmacy around one patient visit, with 14 staff roles.',
@@ -39,6 +39,7 @@ export const en = {
     title: 'Two products I can walk you through',
     caseStudy: 'Read the case study',
     live: 'Open the live site',
+    instagram: 'See it on Instagram',
     stack: 'Built with',
     status: 'Status',
     role: 'My part',
@@ -47,7 +48,7 @@ export const en = {
       summary:
         'Digital menus for restaurants, cafés and sweet shops in Syria. The owner builds a menu from a phone, prints one QR code that never changes, and receives orders from the table.',
       role: 'My idea. I set the requirements, features and user journeys, and led the product through development, testing and release.',
-      status: 'Live online, preparing for launch',
+      status: 'Launched and in use today',
       stack: 'React, TypeScript, Supabase (PostgreSQL), Tailwind CSS',
       altLanding: 'MenuFlow home page in Arabic with a phone showing a restaurant menu',
       altMenu: 'The sample restaurant menu on a phone',
@@ -380,7 +381,7 @@ export const en = {
     projects: 'Projects',
     skills: 'Skills',
     menuflowPoints: [
-      'Defined the idea, requirements, features and user journeys, and led development, testing and release',
+      'Defined the idea, requirements, features and user journeys, and led development, testing and release. Launched and in use today',
       'Permanent QR codes, table ordering, four menu templates, and subscriptions with manual payment review',
       'All 71 automated tests pass, including checks that keep each shop’s data separate',
     ],
